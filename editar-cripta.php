@@ -90,6 +90,14 @@ try {
 $avatar = url_publica($perfil['avatar_path']);
 $banner = url_publica($perfil['banner_path']);
 
+// Mis stickers de la comunidad (15_stickers_comunidad.sql), para la paleta.
+$stickersComunidad = [];
+try {
+    foreach (sb_leer('stickers_mios', ['select' => 'sticker:stickers_comunidad(nombre,imagen_path)', 'usuario_id' => 'eq.' . $yo['id'], 'order' => 'creado_en.desc', 'limit' => 60]) as $f) {
+        if (!empty($f['sticker']['imagen_path'])) $stickersComunidad[] = ['nombre' => $f['sticker']['nombre'], 'url' => url_publica($f['sticker']['imagen_path'])];
+    }
+} catch (ErrorSupabase) {}
+
 cabecera('Editar mi perfil', 'criptas', ['cripta', 'portada']);
 zona_cabeza('名鑑', 'Editar mi perfil', 'Tus datos, tu retrato con su marco, tu Top 8 y tu propio código, como en MySpace.');
 ?>
@@ -165,7 +173,8 @@ zona_cabeza('名鑑', 'Editar mi perfil', 'Tus datos, tu retrato con su marco, t
 <?= campo_sello() ?><input type="hidden" name="accion" value="codigo">
 <div class="campo"><label for="cod-css">CSS (colores, fondos, letras, bordes)</label><textarea id="cod-css" name="css" class="codigo" rows="10" maxlength="20000" spellcheck="false" autocapitalize="none" placeholder="body { background: #000; color: #cfe; }&#10;.marco { border: 2px dashed #7fd6d0; }&#10;.marco-titulo { background: #fff; color: #000; }"><?= e($codigo['css']) ?></textarea></div>
 <div class="campo"><label for="cod-html">HTML (textos, imágenes y stickers que aparecen arriba de tu perfil)</label><textarea id="cod-html" name="html" class="codigo" rows="8" maxlength="20000" spellcheck="false" autocapitalize="none" placeholder="&lt;marquee&gt;bienvenido a mi perfil&lt;/marquee&gt;"><?= e($codigo['html']) ?></textarea></div>
-<div class="campo"><span class="tenue">Stickers: toca uno para agregarlo a tu HTML. Muévelo cambiando left y top.</span><div id="stickers" class="stickers"></div></div>
+<div class="campo"><span class="tenue">Stickers: toca uno para agregarlo a tu HTML. Muévelo cambiando left y top.</span><div id="stickers" class="stickers" data-comunidad="<?= e(json_encode($stickersComunidad, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"></div>
+<span class="tenue">Creados por la comunidad: <a href="relicario.php#comunidad">consigue más o crea los tuyos</a>.</span><div id="stickers-comunidad" class="stickers"></div></div>
 <div class="fila">
 <button type="button" class="boton boton-fantasma" id="cod-probar">Probar</button>
 <button type="submit" class="boton">Guardar código</button>

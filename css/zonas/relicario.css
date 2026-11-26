@@ -36,12 +36,13 @@
 .relicario-sala .reliquia::after {
   content: ''; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 40%; z-index: 3; pointer-events: none;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.09) 40%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.09) 60%, transparent);
-  transform: skewX(-16deg);
+  transform: translateX(0) skewX(-16deg);
   animation: cristal 7s ease-in-out infinite;
+  will-change: transform;
 }
 .relicario-sala .reliquia:nth-child(2n)::after { animation-delay: -2.3s; }
 .relicario-sala .reliquia:nth-child(3n)::after { animation-delay: -4.6s; }
-@keyframes cristal { 0%, 55% { left: -70%; } 100% { left: 140%; } }
+@keyframes cristal { 0%, 55% { transform: translateX(0) skewX(-16deg); } 100% { transform: translateX(525%) skewX(-16deg); } }
 .relicario-sala .reliquia:hover { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 5px #2A3231, inset 0 0 0 6px var(--acento-vivo), inset 0 14px 30px -10px #000, 0 24px 36px -12px #000, 0 0 40px -10px rgba(127, 214, 208, 0.5); }
 .relicario-sala .reliquia-puesta { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 5px #2A3231, inset 0 0 0 6px var(--acento-vivo), inset 0 14px 30px -10px #000, 0 0 50px -8px rgba(127, 214, 208, 0.55); }
 .relicario-sala .reliquia-puesta::before { content: 'En tu cripta'; position: absolute; top: 14px; right: -34px; z-index: 4; padding: 2px 40px; transform: rotate(35deg); background: var(--acento-vivo); color: #0A0C0D; font-size: var(--t-14); }
@@ -79,3 +80,39 @@
 .ingresos div { padding: 10px; border: 1px solid color-mix(in srgb, var(--hueso) 40%, transparent); }
 .ingresos strong { display: block; font-family: var(--pixel); font-size: 1.6rem; color: var(--hueso); }
 @media (max-width: 760px) { .caja { grid-template-columns: 1fr; } }
+
+/* ═══ Creados por la comunidad: stickers gratis hechos por la gente ═══ */
+.comunidad-stickers { margin: 40px 0; scroll-margin-top: 90px; }
+.comunidad-titulo { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; font-family: var(--fraktur); font-weight: 400; font-size: 2.3rem; }
+.comunidad-titulo .jp { font-family: var(--japones); font-weight: 800; font-size: 1rem; letter-spacing: .12em; color: var(--texto-tenue); }
+.comunidad-cabeza { margin-bottom: 16px; }
+.crear-sticker { margin-bottom: 22px; }
+.crear-sticker summary { cursor: pointer; list-style: none; }
+.crear-sticker summary::-webkit-details-marker { display: none; }
+.crear-sticker-form { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 10px; align-items: end; }
+.stickers-catalogo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+.sticker-carta { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 10px; text-align: center;
+  background: radial-gradient(circle, #1d1d1d 1px, transparent 1.5px) 0 0 / 7px 7px, #0b0b0c; border: 1px solid color-mix(in srgb, var(--hueso) 40%, transparent); box-shadow: 5px 5px 0 #000; }
+.sticker-carta.tengo { border-color: var(--hueso); }
+.sticker-carta-img { display: grid; place-items: center; width: 120px; height: 120px;
+  background: conic-gradient(#1a1a1a 25%, #111 0 50%, #1a1a1a 0 75%, #111 0) 0 0 / 16px 16px; }
+.sticker-carta-img img { max-width: 110px; max-height: 110px; object-fit: contain; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.6)); }
+.sticker-carta-nombre { font-family: var(--gotica); font-size: 1.05rem; line-height: 1.15; overflow-wrap: anywhere; }
+.sticker-carta-autor { font-size: .8rem; }
+.sticker-carta form { margin: 0; }
+@media (max-width: 640px) {
+  .crear-sticker-form { grid-template-columns: 1fr; }
+  .stickers-catalogo { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .sticker-carta-img { width: 100px; height: 100px; }
+}
+
+/* ── Celular: la tienda sin efectos caros (el reflejo, la sombra que flota, el giro de monedas) ── */
+@media (max-width: 900px), (pointer: coarse) {
+  .relicario-sala .reliquia::after { display: none; }
+  .relicario-sala .sello, .relicario-sala .muestra, .relicario-sala .vela { animation: none; filter: none; }
+  .relicario-sala .reliquia { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 5px #2A3231, inset 0 0 0 6px #6D7775, 6px 6px 0 #000; transition: none; }
+  .relicario-sala .reliquia-puesta { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 5px #2A3231, inset 0 0 0 6px var(--acento-vivo), 6px 6px 0 #000; }
+  .relicario-sala .sello { text-shadow: 1px 1px 0 #000; }
+  .monedas i { animation: none !important; }
+  .sticker-carta-img img { filter: none; }
+}

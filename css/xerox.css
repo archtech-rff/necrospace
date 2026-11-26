@@ -313,3 +313,9 @@ main .zona-cabeza.con-hechicero { position: relative; isolation: isolate; min-he
 .llamada-video .llamada-local[src], .llamada-video.con-imagen .llamada-local { display: block; position: absolute; right: 30px; top: 40px; width: 28%; aspect-ratio: 3 / 4; object-fit: cover; border: 1px solid var(--hueso); box-shadow: 3px 3px 0 #000; transform: scaleX(-1); }
 .llamada.terminando .llamada-caja { opacity: 0.8; }
 @media (prefers-reduced-motion: reduce) { .llamada.sonando .llamada-retrato { animation: none; } }
+
+/* ── Celular: las velas sin halo mezclado ni brillo con filtro (eran lo más pesado de pintar) ── */
+@media (max-width: 900px), (pointer: coarse) {
+  .llama { filter: none; animation-duration: 4s; }
+  .llama::after { mix-blend-mode: normal; animation: none; width: calc(120px * var(--fuerza, 1)); opacity: .7; }
+}

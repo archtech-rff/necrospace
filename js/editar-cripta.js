@@ -31,12 +31,23 @@ if (css && html) {
   document.getElementById('cod-probar').addEventListener('click', probar);
 
   // Paleta de stickers: cada botón agrega su etiqueta <img> al HTML.
-  document.getElementById('stickers').replaceChildren(...STICKERS.map((nombre) =>
-    el('button', { type: 'button', class: 'sticker-boton', 'aria-label': 'Agregar sticker ' + nombre, onclick: () => {
-      const izquierda = 20 + Math.round(Math.random() * 200);
-      const arriba = 120 + Math.round(Math.random() * 260);
-      html.value += `${html.value && !html.value.endsWith('\n') ? '\n' : ''}<img class="sticker" src="sticker:${nombre}" style="left: ${izquierda}px; top: ${arriba}px; width: 90px">\n`;
-      probar();
-    } }, el('img', { src: `assets/stickers/${nombre}.svg`, alt: '' }))));
+  const agregar = (src) => {
+    const izquierda = 20 + Math.round(Math.random() * 200);
+    const arriba = 120 + Math.round(Math.random() * 260);
+    html.value += `${html.value && !html.value.endsWith('\n') ? '\n' : ''}<img class="sticker" src="${src}" style="left: ${izquierda}px; top: ${arriba}px; width: 90px">\n`;
+    probar();
+  };
+  const paleta = document.getElementById('stickers');
+  paleta.replaceChildren(...STICKERS.map((nombre) =>
+    el('button', { type: 'button', class: 'sticker-boton', 'aria-label': 'Agregar sticker ' + nombre, onclick: () => agregar(`sticker:${nombre}`) },
+      el('img', { src: `assets/stickers/${nombre}.svg`, alt: '' }))));
+  // los de la comunidad que conseguí (la dirección es de las fotos de NecroSpace)
+  let comunidad = [];
+  try { comunidad = JSON.parse(paleta.dataset.comunidad || '[]'); } catch { /* nada */ }
+  const base = document.querySelector('meta[name="media-base"]')?.content || '';
+  document.getElementById('stickers-comunidad')?.replaceChildren(...comunidad
+    .filter((s) => base && typeof s.url === 'string' && s.url.startsWith(base))
+    .map((s) => el('button', { type: 'button', class: 'sticker-boton', title: s.nombre, 'aria-label': 'Agregar sticker ' + s.nombre, onclick: () => agregar(s.url) },
+      el('img', { src: s.url, alt: '' }))));
 }
 }

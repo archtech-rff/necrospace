@@ -1,5 +1,5 @@
 <?php
-// Tienda de temas: lo que se compra con óbolos. Temas para el perfil, insignias y velas que duran más.
+// Tienda de temas: lo que se compra con óbolos. Temas para el perfil, insignias y stickers de la comunidad.
 require __DIR__ . '/inc/vista.php';
 
 $yo = yo();
@@ -7,7 +7,26 @@ $yo = yo();
 if (es_post()) {
     if (!$yo) redirigir('entrar.php?volver=relicario.php#entrar');
     $id = (int) campo('reliquia');
+    $sticker = (int) campo('sticker');
     switch (campo('accion')) {
+        case 'crear-sticker':
+            intentar(function () use ($yo) {
+                $nombre = campo('nombre');
+                if (mb_strlen($nombre) < 2 || mb_strlen($nombre) > 40) throw new ErrorSupabase('El nombre del sticker lleva entre 2 y 40 caracteres.');
+                $ruta = sb_subir_imagen('imagen', 'sticker', $yo['id']);
+                if (!$ruta) throw new ErrorSupabase('Elige la imagen de tu sticker (PNG o WEBP con fondo transparente se ven mejor; máximo 2 MB).');
+                sb_insertar('stickers_comunidad', ['nombre' => $nombre, 'imagen_path' => $ruta], false);
+            }, 'Tu sticker ya está en el catálogo. También está en la paleta de tu editor de perfil.');
+            redirigir('relicario.php#comunidad');
+        case 'conseguir-sticker':
+            intentar(fn() => sb_insertar('stickers_mios', ['sticker_id' => $sticker], false), 'Sticker guardado. Úsalo desde Editar perfil → Con código.');
+            redirigir('relicario.php#comunidad');
+        case 'soltar-sticker':
+            intentar(fn() => sb_borrar('stickers_mios', ['sticker_id' => 'eq.' . $sticker, 'usuario_id' => 'eq.' . $yo['id']]), 'Sticker quitado de tu paleta.');
+            redirigir('relicario.php#comunidad');
+        case 'borrar-sticker':
+            intentar(fn() => sb_borrar('stickers_comunidad', ['id' => 'eq.' . $sticker]), 'Sticker borrado del catálogo.');
+            redirigir('relicario.php#comunidad');
         case 'comprar':
             intentar(fn() => sb_rpc('comprar_reliquia', ['p_reliquia_id' => $id]), 'Reliquia conseguida. Ya es tuya.');
             break;
@@ -30,18 +49,28 @@ if ($yo) {
     $puesto = ['tema' => $perfil['tema_id'] ?? null, 'insignia' => $perfil['insignia_id'] ?? null];
 }
 
+// Stickers creados por la comunidad (15_stickers_comunidad.sql)
+$stickers = null;
+$misStickers = [];
+try {
+    $stickers = sb_leer('stickers_comunidad', ['select' => 'id,nombre,imagen_path,usos,creado_en,autor_id,autor:usuarios!stickers_comunidad_autor_id_fkey(username,perfiles(nombre_visible))', 'order' => 'creado_en.desc', 'limit' => 120]);
+    if ($yo) $misStickers = array_column(sb_leer('stickers_mios', ['select' => 'sticker_id', 'usuario_id' => 'eq.' . $yo['id']]), 'sticker_id');
+} catch (ErrorSupabase) {
+    $stickers = null;   // falta correr el SQL
+}
+$esAdmin = $yo && ($yo['rol'] ?? '') === 'admin';
+
 $secciones = [
     'tema' => ['Temas de perfil', 'Cambian todos los colores de tu perfil.'],
     'insignia' => ['Insignias', 'Aparecen bajo tu nombre.'],
-    'vela' => ['Velas', 'Para confesiones que tardan más en apagarse.'],
 ];
 
 cabecera('Tienda de temas', 'relicario', ['portada', 'zonas', 'relicario']);
 // La escena muestra hasta siete reliquias: primero las que ya tienes.
-$enVitrina = $reliquias;
+$enVitrina = array_values(array_filter($reliquias, fn($r) => $r['tipo'] !== 'vela'));   // las velas eran de Confesiones, que ya no está
 usort($enVitrina, fn($a, $b) => (int) in_array($b['id'], $mias, true) <=> (int) in_array($a['id'], $mias, true));
 $enVitrina = array_map(fn($r) => ['id' => $r['id'], 'tipo' => $r['tipo'], 'colores' => array_values(array_filter($r['datos']['vars'] ?? [], 'es_color')), 'color' => $r['datos']['color'] ?? null], array_slice($enVitrina, 0, 7));
-escena_zona('relicario', '装飾', 'Tienda de temas', 'Cambia tus óbolos por reliquias: temas para tu perfil, insignias y velas que duran más.', ['reliquias' => $enVitrina], 'Toca una vitrina para ver esa reliquia.');
+escena_zona('relicario', '装飾', 'Tienda de temas', 'Cambia tus óbolos por reliquias: temas para tu perfil, insignias y stickers de la comunidad.', ['reliquias' => $enVitrina], 'Toca una vitrina para ver esa reliquia.');
 ?>
 <section class="marco bolsa" data-sombra>
 <h2 class="marco-titulo">Tu bolsa</h2>
@@ -98,4 +127,57 @@ escena_zona('relicario', '装飾', 'Tienda de temas', 'Cambia tus óbolos por re
 </section>
 <?php endforeach ?>
 </div>
+
+<?php if ($stickers !== null): ?>
+<section class="comunidad-stickers" id="comunidad" aria-labelledby="t-comunidad">
+<header class="comunidad-cabeza">
+<h2 id="t-comunidad" class="comunidad-titulo"><span class="jp" aria-hidden="true">手作り</span>Creados por la comunidad</h2>
+<p class="tenue">Stickers que hizo la gente de NecroSpace. Son gratis: consíguelos y aparecen en la paleta de tu editor de perfil.</p>
+</header>
+
+<?php if ($yo): ?>
+<details class="marco crear-sticker"<?= $stickers ? '' : ' open' ?>>
+<summary class="marco-titulo">Crear un sticker</summary>
+<div class="marco-cuerpo">
+<form method="post" action="relicario.php" enctype="multipart/form-data" class="formulario crear-sticker-form">
+<?= campo_sello() ?><input type="hidden" name="accion" value="crear-sticker">
+<div class="campo"><label for="st-img">Imagen (PNG o WEBP con fondo transparente, máximo 2 MB)</label><input type="file" id="st-img" name="imagen" required accept="image/png,image/webp,image/gif,image/jpeg"></div>
+<div class="campo"><label for="st-nombre">Nombre</label><input type="text" id="st-nombre" name="nombre" maxlength="40" required placeholder="Lentes pixel"></div>
+<div><button type="submit" class="boton">Publicar sticker</button></div>
+</form>
+<p class="pista">Sube solo dibujos tuyos o imágenes que puedas compartir. Lo que no lo sea se borra.</p>
+</div>
+</details>
+<?php else: ?>
+<p><a href="entrar.php?volver=relicario.php#entrar">Entra</a> para crear y conseguir stickers.</p>
+<?php endif ?>
+
+<?php if (!$stickers): ?>
+<?= estado('vacio', 'Todavía nadie crea stickers. Sube el primero.') ?>
+<?php else: ?>
+<ul class="stickers-catalogo">
+<?php foreach ($stickers as $st):
+    $autor = persona($st['autor']);
+    $lo_tengo = in_array($st['id'], $misStickers, true);
+    $puedoBorrar = $yo && ($st['autor_id'] === $yo['id'] || $esAdmin); ?>
+<li class="sticker-carta<?= $lo_tengo ? ' tengo' : '' ?>">
+<span class="sticker-carta-img"><img src="<?= e(url_publica($st['imagen_path'])) ?>" alt="" loading="lazy" width="120" height="120"></span>
+<strong class="sticker-carta-nombre"><?= e($st['nombre']) ?></strong>
+<span class="tenue sticker-carta-autor">de <?= enlace_cripta($autor) ?> · <?= (int) $st['usos'] ?> <?= (int) $st['usos'] === 1 ? 'lo tiene' : 'lo tienen' ?></span>
+<?php if ($yo): ?>
+<?php if ($lo_tengo): ?>
+<form method="post" action="relicario.php"><?= campo_sello() ?><input type="hidden" name="accion" value="soltar-sticker"><input type="hidden" name="sticker" value="<?= (int) $st['id'] ?>"><button type="submit" class="boton boton-chico boton-fantasma">✓ Es tuyo · quitar</button></form>
+<?php else: ?>
+<form method="post" action="relicario.php"><?= campo_sello() ?><input type="hidden" name="accion" value="conseguir-sticker"><input type="hidden" name="sticker" value="<?= (int) $st['id'] ?>"><button type="submit" class="boton boton-chico">Conseguir gratis</button></form>
+<?php endif ?>
+<?php endif ?>
+<?php if ($puedoBorrar): ?>
+<form method="post" action="relicario.php" data-confirmar="¿Borrar este sticker del catálogo? Desaparece de la paleta de todos."><?= campo_sello() ?><input type="hidden" name="accion" value="borrar-sticker"><input type="hidden" name="sticker" value="<?= (int) $st['id'] ?>"><button type="submit" class="enlace">Borrar</button></form>
+<?php endif ?>
+</li>
+<?php endforeach ?>
+</ul>
+<?php endif ?>
+</section>
+<?php endif ?>
 <?php pie();

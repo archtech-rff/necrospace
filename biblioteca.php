@@ -40,7 +40,6 @@ if (es_post()) {
 }
 
 $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
-$resultados = $q !== '' ? libros_buscar($q) : [];
 $aqui = 'biblioteca.php' . ($q !== '' ? '?q=' . rawurlencode($q) : '');
 
 $sinTabla = false;
@@ -68,20 +67,10 @@ zona_cabeza('書庫', 'Biblioteca', 'Busca cualquier libro, guárdalo en tu esta
 <p class="pista biblioteca-fuente">Los libros vienen de <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, una biblioteca abierta: muchos se pueden leer o pedir prestados gratis ahí.</p>
 
 <?php if ($q !== ''): ?>
-<section class="biblioteca-seccion" aria-labelledby="t-res">
+<section class="biblioteca-seccion" aria-labelledby="t-res" id="resultados" data-q="<?= e($q) ?>">
 <h2 id="t-res" class="biblioteca-titulo"><span class="jp" aria-hidden="true">検索</span>Lo que encontré</h2>
-<?php if ($resultados === null): ?>
-<?= estado('error', 'Open Library no contestó. Vuelve a intentarlo en un momento.') ?>
-<?php elseif (!$resultados): ?>
-<?= estado('vacio', 'No encontré libros con «' . $q . '». Prueba con otro título o con el autor.') ?>
-<?php else: ?>
-<ul class="libros">
-<?php foreach ($resultados as $l):
-    $extra = !$yo ? '' : (isset($guardados[$l['ol_key']]) ? '<span class="libro-ya">✓ En tu estante</span>' : form_guardar_libro($l, $aqui));
-    echo tarjeta_libro($l, $extra);
-endforeach ?>
-</ul>
-<?php endif ?>
+<p class="tenue resultados-estado" role="status">Buscando «<?= e($q) ?>» en Open Library…</p>
+<noscript><p><a href="https://openlibrary.org/search?q=<?= rawurlencode($q) ?>" target="_blank" rel="noopener">Ver los resultados en Open Library</a></p></noscript>
 </section>
 <?php endif ?>
 

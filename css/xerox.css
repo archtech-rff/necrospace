@@ -321,3 +321,36 @@ main .zona-cabeza.con-hechicero { position: relative; isolation: isolate; min-he
   .llama { filter: none; animation-duration: 4s; }
   .llama::after { mix-blend-mode: normal; animation: none; width: calc(120px * var(--fuerza, 1)); opacity: .7; }
 }
+
+/* ── Llamada flotante: se sigue navegando mientras la llamada sigue ───────── */
+body.modo-llamada { overflow: hidden; }
+body.modo-llamada > :not(.llamada):not(.mini-sala):not(.navegacion-llamada):not(audio):not(script) { display: none !important; }
+.navegacion-llamada { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 70; background: var(--fondo, #0a0c0d); }
+/* la ventana de la llamada, en chiquito en la esquina */
+.llamada.llamada-mini { inset: auto 16px 16px auto; padding: 0; background: none; backdrop-filter: none; display: block; }
+.llamada-mini .llamada-caja { width: 260px; padding: 12px 14px 12px; }
+.llamada-mini .llamada-jp, .llamada-mini .llamada-local { display: none !important; }
+.llamada-mini .llamada-retrato { width: 52px; height: 52px; font-size: 2rem; margin: 0 0 6px; box-shadow: 3px 3px 0 #000; }
+.llamada-mini.llamada-video.con-imagen .llamada-remoto { aspect-ratio: 16 / 10; margin-bottom: 8px; }
+.llamada-mini .llamada-nombre { font-size: 1.2rem; }
+.llamada-mini .llamada-estado { margin: 2px 0 8px; font-size: 0.85rem; }
+.llamada-mini .llamada-botones { justify-content: flex-start; gap: 8px; }
+.llamada-mini .llamada-boton { min-width: 40px; height: 40px; padding: 0 10px; font-size: 0.95rem; box-shadow: 2px 2px 0 #000; }
+.llamada-achicar { font-size: 1.2rem; }
+/* ventanita de una sala de voz */
+.mini-sala { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: flex; align-items: center; gap: 8px; padding: 10px 12px; max-width: calc(100vw - 32px);
+  background: var(--hueso, #e8e2d2); color: var(--tinta, #111); border: 1px solid #000; box-shadow: 4px 4px 0 #000; font-family: var(--texto-fuente); }
+.mini-luz { width: 10px; height: 10px; border-radius: 50%; background: #1d6b4f; box-shadow: 0 0 0 3px rgba(29, 107, 79, 0.25); animation: mini-latido 1.6s ease-in-out infinite; flex: none; }
+@keyframes mini-latido { 50% { box-shadow: 0 0 0 7px rgba(29, 107, 79, 0); } }
+.mini-texto { display: grid; min-width: 0; margin-right: 4px; }
+.mini-texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+.mini-sub { font-size: 0.8rem; opacity: 0.75; }
+.mini-boton { width: 38px; height: 38px; border: 1px solid #000; background: #fff; color: #111; cursor: pointer; font-size: 1rem; box-shadow: 2px 2px 0 #000; }
+.mini-boton.apagado { background: #4b4845; color: #e8e2d2; }
+.mini-colgar { background: #a01c30; color: #fff; }
+@media (max-width: 900px) {
+  .llamada.llamada-mini, .mini-sala { right: 10px; bottom: calc(62px + env(safe-area-inset-bottom)); }
+  body.modo-llamada .llamada.llamada-mini, body.modo-llamada .mini-sala { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .llamada-mini .llamada-caja { width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) { .mini-luz { animation: none; } }

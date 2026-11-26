@@ -2,6 +2,7 @@
 // El audio va directo entre navegadores (js/voz.js).
 import { el } from './dom.js';
 import { Reunion, puedeLlamar } from './voz.js';
+import { activarFlotante, desactivarFlotante } from './flotante.js';
 
 let reunion = null;
 let pintor = 0;
@@ -63,6 +64,7 @@ function iniciar() {
   }
 
   entrar.addEventListener('click', async () => {
+    if (window.top !== window || window.__necroLlamada) { aviso.textContent = 'Ya estás en una llamada o en otra sala. Termínala para entrar a esta.'; return; }
     entrar.disabled = true;
     aviso.textContent = 'Entrando…';
     try {
@@ -78,6 +80,7 @@ function iniciar() {
         avatar: sala.dataset.avatar || null,
         alCambiar: (re) => {
           if (!re.activa) {
+            desactivarFlotante();
             clearInterval(pintor);
             gente.replaceChildren();
             tarjetas.clear();
@@ -92,6 +95,13 @@ function iniciar() {
       });
       await reunion.entrar();
       entrar.hidden = true; mic.hidden = false; salir.hidden = false;
+      // se puede seguir navegando por el sitio sin salir de la sala
+      activarFlotante({
+        tipo: 'sala', etiqueta: document.querySelector('.sala-nombre, h1')?.textContent?.trim() || 'Sala de voz',
+        silenciar: (si) => { reunion.silenciar(si); mic.textContent = si ? 'Activar mi micrófono' : 'Silenciarme'; mic.setAttribute('aria-pressed', String(si)); },
+        colgar: () => reunion?.salir(),
+      });
+      aviso.textContent = 'Puedes seguir navegando: la sala se queda abierta en una ventanita.';
       // quién habla: se repinta seguido aunque no cambie nada más
       pintor = setInterval(() => reunion?.activa && pintar(reunion), 300);
     } catch (e) {

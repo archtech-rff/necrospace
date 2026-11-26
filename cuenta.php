@@ -13,7 +13,7 @@ function cuenta_auth(): array
     return $codigo < 400 && is_array($datos) ? $datos : [];
 }
 
-function fecha_larga(?string $iso): string
+function fecha_cuenta(?string $iso): string
 {
     if (!$iso) return 'sin dato';
     $meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -60,6 +60,8 @@ if (es_post()) {
 }
 
 $auth = cuenta_auth();
+try { $sanciones = sb_rpc('mis_sanciones') ?: []; } catch (ErrorSupabase) { $sanciones = []; }
+$nombres_sancion = ['aviso' => 'Aviso', 'silencio' => 'Silencio', 'quitar_silencio' => 'Se quitó el silencio', 'ban' => 'Suspensión', 'desban' => 'Se quitó la suspensión'];
 $sesion = $_SESSION['sb'] ?? [];
 $desde = isset($sesion['desde']) ? date('c', (int) $sesion['desde']) : null;
 
@@ -72,9 +74,9 @@ zona_cabeza('鍵', 'Mi cuenta', 'Tu sesión, tu correo y tu contraseña.');
 <p class="cuenta-quien"><?= retrato(persona($yo), 'retrato-chico') ?><span><strong><?= e($yo['nombre_visible']) ?></strong><br><span class="tenue">@<?= e($yo['username']) ?></span></span></p>
 <dl class="cuenta-datos">
 <dt>Correo</dt><dd><?= e($auth['email'] ?? 'sin dato') ?><?= !empty($auth['email_confirmed_at']) ? ' <span class="etiqueta">confirmado</span>' : '' ?></dd>
-<dt>Esta sesión</dt><dd>Empezó <?= $desde ? e(fecha_relativa($desde)) . ' (' . e(fecha_larga($desde)) . ')' : 'hace un rato' ?>, en <?= e($sesion['dispositivo'] ?? dispositivo_actual()) ?></dd>
-<dt>Último inicio de sesión</dt><dd><?= e(fecha_larga($auth['last_sign_in_at'] ?? null)) ?></dd>
-<dt>Cuenta creada</dt><dd><?= e(fecha_larga($auth['created_at'] ?? null)) ?></dd>
+<dt>Esta sesión</dt><dd>Empezó <?= $desde ? e(fecha_relativa($desde)) . ' (' . e(fecha_cuenta($desde)) . ')' : 'hace un rato' ?>, en <?= e($sesion['dispositivo'] ?? dispositivo_actual()) ?></dd>
+<dt>Último inicio de sesión</dt><dd><?= e(fecha_cuenta($auth['last_sign_in_at'] ?? null)) ?></dd>
+<dt>Cuenta creada</dt><dd><?= e(fecha_cuenta($auth['created_at'] ?? null)) ?></dd>
 <dt>Tipo de cuenta</dt><dd><?= ($yo['rol'] ?? '') === 'admin' ? 'Administrador' : 'Usuario' ?><?= !empty($yo['es_vendedor']) ? ' · vendedor con puesto' : '' ?></dd>
 <dt>Óbolos</dt><dd><?= (int) $yo['obolos'] ?></dd>
 </dl>
@@ -82,10 +84,24 @@ zona_cabeza('鍵', 'Mi cuenta', 'Tu sesión, tu correo y tu contraseña.');
 </div>
 </section>
 
+<?php if ($sanciones || !empty($yo['silenciado_hasta'])): ?>
+<section class="marco" data-sombra id="sanciones">
+<h2 class="marco-titulo">Avisos de moderación</h2>
+<div class="marco-cuerpo">
+<?php if (!empty($yo['silenciado_hasta'])): ?><p class="aviso-fijo">Estás silenciado hasta el <?= e(date('d/m/Y H:i', strtotime($yo['silenciado_hasta']))) ?>: puedes ver todo, pero no publicar.</p><?php endif ?>
+<ul class="cuenta-lista">
+<?php foreach ($sanciones as $s): ?>
+<li><strong><?= e($nombres_sancion[$s['accion']] ?? $s['accion']) ?></strong> · <?= e(fecha_cuenta($s['creado_en'])) ?><?= $s['motivo'] !== '' ? ' · ' . e($s['motivo']) : '' ?><?= $s['hasta'] && !str_starts_with($s['hasta'], 'infinity') ? ' · hasta el ' . e(fecha_cuenta($s['hasta'])) : '' ?></li>
+<?php endforeach ?>
+</ul>
+</div>
+</section>
+<?php endif ?>
+
 <section class="marco" data-sombra id="contrasena">
 <h2 class="marco-titulo">Contraseña</h2>
 <div class="marco-cuerpo">
-<p class="cuenta-clave"><span class="clave-oculta" aria-label="Contraseña oculta">●●●●●●●●</span> <span class="tenue">Última actualización de la cuenta: <?= e(fecha_larga($auth['updated_at'] ?? null)) ?></span></p>
+<p class="cuenta-clave"><span class="clave-oculta" aria-label="Contraseña oculta">●●●●●●●●</span> <span class="tenue">Última actualización de la cuenta: <?= e(fecha_cuenta($auth['updated_at'] ?? null)) ?></span></p>
 <p class="tenue">Tu contraseña la guarda Supabase cifrada (bcrypt). Nadie puede verla, ni nosotros: por eso aquí solo se puede cambiar.</p>
 <form method="post" class="formulario">
 <?= campo_sello() ?>

@@ -1,0 +1,50 @@
+/* Panel de administración */
+.admin-pestanas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.admin-pestanas a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--borde); color: var(--texto); text-decoration: none; background: rgba(0, 0, 0, 0.35); }
+.admin-pestanas a[aria-current='page'] { background: var(--texto); color: #0a0c0d; }
+.admin-numeros a, .admin-numeros div { text-decoration: none; color: inherit; }
+.admin-filtros { align-items: center; gap: 8px; margin-bottom: 14px; }
+.admin-filtros input[type='search'] { flex: 1 1 200px; min-width: 0; }
+
+.admin-usuarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.admin-usuario { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--borde); color: var(--texto); text-decoration: none; background: rgba(0, 0, 0, 0.3); }
+.admin-usuario:hover, .admin-usuario.activo { border-color: var(--acento-vivo); background: rgba(127, 214, 208, 0.06); }
+.admin-usuario .retrato { width: 44px; height: 44px; }
+.au-nombre { display: grid; gap: 2px; min-width: 0; }
+.au-nombre > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-chips { display: flex; flex-wrap: wrap; gap: 4px; white-space: normal !important; }
+.au-reportes { display: grid; justify-items: center; font: 700 1.4rem/1 var(--pixel, inherit); color: var(--texto-tenue); }
+.au-reportes small { font: 400 0.7rem/1.2 var(--texto-fuente, inherit); }
+.au-reportes.hay { color: #e06b7f; }
+
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; font-size: 0.78rem; border: 1px solid var(--borde); border-radius: 10px; color: var(--texto-tenue); }
+.chip-linea { color: #9fe39f; border-color: rgba(127, 214, 127, 0.5); }
+.chip-mal { color: #ffb3c0; border-color: #c2253a; background: rgba(194, 37, 58, 0.18); }
+.chip-medio { color: #f2dc9a; border-color: #b89a3e; }
+.chip-admin { color: #7fd6d0; border-color: #7fd6d0; }
+.chip-linea .sesion-luz { width: 7px; height: 7px; }
+
+.mini-perfil { border-color: var(--acento-vivo); }
+.mp-cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.mp-cabeza .retrato { width: 64px; height: 64px; }
+.mp-nombre { font-size: 1.3rem; margin: 0; }
+.mp-acciones { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.mp-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin: 14px 0; }
+.mp-caja { border: 1px solid var(--borde); padding: 14px; background: rgba(0, 0, 0, 0.3); display: grid; gap: 12px; align-content: start; }
+.mp-caja h3, .mp-sub { font-size: 1.1rem; margin: 6px 0; }
+.mp-quitar { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 1px dashed var(--borde); padding: 8px 12px; }
+.mp-peligro { border-top: 1px dashed #c2253a; padding-top: 12px; }
+.boton-peligro { background: #8f1d2c !important; color: #fff !important; border-color: #c2253a !important; }
+.mp-lista { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.mp-lista li { padding: 6px 0; border-bottom: 1px dotted var(--borde); overflow-wrap: anywhere; }
+.aviso-fijo { padding: 10px 14px; border: 1px solid #c2253a; background: rgba(194, 37, 58, 0.15); }
+
+.db-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.db-lista a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--borde); color: var(--texto); text-decoration: none; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; }
+.db-lista a[aria-current='page'], .db-lista a:hover { border-color: var(--acento-vivo); color: var(--acento-vivo); }
+.db-tabla { overflow-x: auto; border: 1px solid var(--borde); max-height: 70vh; }
+.db-tabla table { border-collapse: collapse; font: 0.8rem/1.35 ui-monospace, Menlo, monospace; min-width: 100%; }
+.db-tabla th, .db-tabla td { padding: 5px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); text-align: left; white-space: nowrap; vertical-align: top; }
+.db-tabla th { position: sticky; top: 0; background: #15191b; color: var(--acento-vivo); }
+.db-sql { font: 0.9rem/1.4 ui-monospace, Menlo, monospace; }
+.db-paginas { margin-top: 8px; }

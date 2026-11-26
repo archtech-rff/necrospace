@@ -11,8 +11,8 @@ Proyecto de Portales Web de **Edward Reyes** y **Yoel Moreno**.
 | **Inicio** | Escritorio Y2K con íconos a cada zona y ventanas con lo nuevo. |
 | **Comunidad** 集会 | Feed: publicaciones con imagen, flores (likes), respuestas y actividad de toda la ciudad o de quien sigues. |
 | **Perfiles** 名鑑 | Directorio en collage (chekis) con búsqueda por nombre, banda, honmei y ciudad. Cada perfil se edita fácil o **con HTML/CSS propio, como MySpace** (filtrado por seguridad), con muro, Top 8 y canción. |
-| **Conciertos** 公演 | Planeta 3D con fechas reales de todo el mundo, filtros por región y país, "Voy / Me interesa", charla por evento y propuestas que aprueba un admin. |
-| **Música** 音楽 | Busca canciones (Deezer), escucha la muestra, invócalas con una reseña y déjales flores. Cada canción trae datos de iTunes y MusicBrainz y más del artista. |
+| **Conciertos** 公演 | Planeta 3D con más de 100 fechas reales, botones por banda, filtros por región y país, **buscador en internet** (Ticketmaster y MusicBrainz) que agrega fechas nuevas al mapa, "Voy / Me interesa" y charla por evento. |
+| **Música** 音楽 | Explorar: listas de éxitos, artistas de la escena y **página de cada artista** (lo más escuchado con muestra, discografía, parecidos y sus conciertos). Invoca canciones con una reseña y déjales flores. |
 | **Escenario** 舞台 | Artistas de la comunidad suben sus propias grabaciones (subida directa a Supabase Storage con URL firmada) y cualquiera las escucha. |
 | **Foro** 掲示板 | Libro que se hojea sin recargar, por capítulos, con hilos y respuestas. |
 | **Mercado** 市場 | Calle de puestos que cada vendedor decora; productos por categoría. Bazar de fans gratis (vendo / cambio / busco). Suscripción de vendedor y paquetes de óbolos con **pago de prueba**. |
@@ -20,9 +20,10 @@ Proyecto de Portales Web de **Edward Reyes** y **Yoel Moreno**.
 | **Temas** 装飾 | Temas, insignias y velas con óbolos, y **stickers creados por la comunidad** (gratis). |
 | **Biblioteca** 書庫 | Busca libros (Open Library), arma tu estante (quiero / leyendo / leído) y mira qué lee la escena. |
 | **Susurros** 囁き | Frases de la gente flotando por la pantalla; se agarran para leerlas y se avientan. |
-| **Mensajes** 手紙 | Chat privado en vivo con emojis propios, **llamadas de voz y videollamadas** (WebRTC). |
+| **Mensajes** 手紙 | Chat privado en vivo con emojis propios, **llamadas de voz y videollamadas** (WebRTC) que siguen en una ventanita mientras navegas. |
 | **Salas de voz** 声 | Salas creadas por usuarios para platicar, escuchar música, jugar o estudiar juntos (hasta 8 personas). |
-| **Notificaciones y moderación** | Avisos de seguidores, flores y respuestas; reportes y panel de admin con ingresos. |
+| **Mi cuenta** 鍵 | Sesión activa, último acceso, cambio de contraseña, cerrar sesión en todos lados y avisos de moderación. Captcha propio al entrar y registrarse. |
+| **Administración** 番人 | Usuarios con quién está en línea y cuántos reportes tiene; **mini perfil** para editar, dar óbolos, avisar, silenciar, banear o borrar; reportes, eventos, puestos, bitácora y pestaña **Base de datos** (tablas y consola SQL de solo lectura). |
 
 ## Cómo correrlo
 Pasos completos en `docs/PASOS.md`. En corto:
@@ -35,11 +36,11 @@ Pasos completos en `docs/PASOS.md`. En corto:
 - `inc/config.php` datos de Supabase · `inc/supabase.php` llamadas a la base, cuentas e imágenes con cURL · `inc/sesion.php` sesión, avisos y sello de formularios · `inc/vista.php` cabecera, pie y piezas que se repiten.
 - `inc/musica.php` Deezer, iTunes y MusicBrainz · `inc/libros.php` Open Library · `inc/eventos.php` ciudades del mapa, fechas y boletos · `inc/social.php` feed, bazar y notificaciones · `inc/mercado.php` e `inc/reportes.php` piezas de esas zonas.
 - Endpoints JSON: `buscar-cancion.php` (búsqueda en vivo), `mensajes-nuevos.php` (chat en vivo), `cancion-extra.php` (datos de otras APIs), `llamada.php` (llamadas).
-- `js/voz.js` llamadas y salas de voz (WebRTC) · `js/timbre.js` llamadas entrantes · `js/salas.js`, `js/susurros.js`, `js/biblioteca.js`, `js/escenario.js` sus zonas.
+- `js/voz.js` llamadas y salas de voz (WebRTC) · `js/timbre.js` llamadas entrantes · `js/flotante.js` la llamada en ventanita mientras navegas · `js/conciertos.js` buscador de conciertos en internet · `js/musica.js` muestras de 30 s · `js/salas.js`, `js/susurros.js`, `js/biblioteca.js`, `js/escenario.js` sus zonas.
 - `css/base.css` colores y letras · `css/componentes.css` piezas · `css/luz.css` luz y sombras · `css/ambiente.css` materiales y movimiento de todo el sitio · `css/zonas/` lo de cada zona.
 - `assets/texturas/` piedra, papel, cuero, madera y terciopelo (generadas, sin fotos).
 - `js/escena.js` el cementerio 3D de la portada · `js/mundos.js` piezas 3D compartidas · `js/mundos/<zona>.js` la escena de cada zona · `js/luz.js` motor de luz · `js/extras.js` pétalos y fase de la luna · `js/codigo.js` filtro del HTML y CSS que escriben los usuarios · `js/pagina.js` detalles de todas las páginas · `js/ambiente.js` partículas de cada zona · `js/grimorio.js` pasar las hojas del libro.
-- `supabase/`: los SQL de la base, del `01` al `15` en orden (tablas con RLS, funciones y contenido demo).
+- `supabase/`: los SQL de la base, del `01` al `17` en orden (`16` es el panel de admin y `17` más conciertos) (tablas con RLS, funciones y contenido demo).
 - `tests/`: pruebas automáticas (ver abajo) · `.github/workflows/pruebas.yml`: GitHub las corre solas en cada push.
 
 ## Cómo se reparte el trabajo
@@ -50,6 +51,7 @@ Pasos completos en `docs/PASOS.md`. En corto:
 ## APIs y servicios externos (gratuitos)
 - **Supabase**: base de datos por API REST, cuentas con tokens JWT, imágenes y audios (Storage).
 - **Deezer**: búsqueda de canciones, portadas y muestras de 30 s.
+- **Ticketmaster Discovery** (llave gratis) y **MusicBrainz**: conciertos de cualquier banda · **Open-Meteo**: coordenadas de ciudades.
 - **iTunes Search** y **MusicBrainz**: año, género, país del artista y enlaces para escuchar completo.
 - **Open Library**: búsqueda de libros, portadas y estantes por tema.
 - **MET Norway**: fase de la luna · **Natural Earth**: mapa del mundo (dominio público).

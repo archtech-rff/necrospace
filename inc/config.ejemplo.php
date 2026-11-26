@@ -10,3 +10,7 @@ const SUPABASE_KEY = 'PEGA-AQUI-TU-PUBLISHABLE-KEY';
 // const TURN_USUARIO = 'tu-username-de-metered';
 // const TURN_CLAVE = 'tu-password-de-metered';
 
+
+// Opcional: llave gratis de Ticketmaster (developer.ticketmaster.com → My Apps → Consumer Key).
+// Con ella, el buscador de Conciertos encuentra fechas de cualquier banda del mundo.
+// const TICKETMASTER_KEY = 'tu-consumer-key';

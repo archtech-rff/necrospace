@@ -95,7 +95,7 @@ const CIUDADES = [
 const REGIONES = [
     'latam' => ['Latinoamérica', ['México', 'Guatemala', 'Costa Rica', 'Colombia', 'Venezuela', 'Ecuador', 'Perú', 'Chile', 'Argentina', 'Uruguay', 'Brasil', 'Paraguay', 'Bolivia', 'Panamá', 'El Salvador']],
     'norte' => ['Norteamérica', ['Estados Unidos', 'Canadá']],
-    'europa' => ['Europa', ['España', 'Francia', 'Reino Unido', 'Alemania', 'Finlandia', 'Polonia', 'Rusia', 'Países Bajos', 'Bélgica', 'Portugal', 'Italia', 'Austria', 'República Checa', 'Eslovaquia', 'Suecia', 'Dinamarca', 'Suiza', 'Noruega']],
+    'europa' => ['Europa', ['España', 'Francia', 'Reino Unido', 'Alemania', 'Finlandia', 'Polonia', 'Rusia', 'Países Bajos', 'Bélgica', 'Portugal', 'Italia', 'Austria', 'República Checa', 'Eslovaquia', 'Suecia', 'Dinamarca', 'Suiza', 'Noruega', 'Luxemburgo', 'Irlanda', 'Hungría']],
     'asia' => ['Japón, Asia y Oceanía', ['Japón', 'Corea del Sur', 'Taiwán', 'China', 'Tailandia', 'Australia', 'Singapur', 'Malasia', 'Filipinas']],
 ];
 function region_de(string $pais): string
@@ -103,6 +103,9 @@ function region_de(string $pais): string
     foreach (REGIONES as $clave => [, $paises]) if (in_array($pais, $paises, true)) return $clave;
     return 'otros';
 }
+
+// Dónde busca el navegador conciertos en internet (las pruebas locales cambian estas direcciones).
+const API_CONCIERTOS = ['tm' => 'https://app.ticketmaster.com', 'mb' => 'https://musicbrainz.org', 'geo' => 'https://geocoding-api.open-meteo.com'];
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];

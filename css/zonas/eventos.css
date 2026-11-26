@@ -95,3 +95,19 @@
 .eventos-pais { display: flex; align-items: center; gap: 8px; margin: -8px 0 18px; }
 .eventos-pais label { color: var(--texto-tenue); font-size: var(--t-14); }
 .eventos-pais select { min-width: 0; max-width: 240px; }
+
+/* Buscador de bandas y conciertos encontrados en internet */
+.buscador-conciertos { margin-top: 12px; }
+.buscador-fila { display: flex; gap: 8px; }
+.buscador-fila input { flex: 1 1 auto; min-width: 0; font-size: 1.05rem; }
+.bandas-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.bandas-chips a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--borde); color: var(--texto); text-decoration: none; font-size: var(--t-14); background: rgba(0, 0, 0, 0.3); }
+.bandas-chips a span { font-size: 0.75rem; color: var(--texto-tenue); }
+.bandas-chips a[aria-current='page'], .bandas-chips a:hover { border-color: var(--acento-vivo); color: var(--acento-vivo); }
+.en-linea { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borde); }
+.en-linea h3 { margin: 0 0 6px; }
+.en-linea-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; margin: 10px 0; }
+.en-linea-estado:not(:empty)::before { content: '☾ '; }
+.boleto-web { border-style: dashed; }
+.boleto-web-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.actualizar-conciertos { margin-top: 12px; }

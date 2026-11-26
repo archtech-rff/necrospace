@@ -165,7 +165,7 @@ function cabecera(string $titulo, string $zona = '', array $css = []): void
 <p class="aviso aviso-<?= e($tipo) ?>"<?= $tipo === 'error' ? ' role="alert"' : '' ?>><?= e($texto) ?></p>
 <?php endforeach ?>
 </div>
-<div class="riel" aria-hidden="true"><span class="riel-kanji" lang="ja"><?= ZONAS[$zona][2] ?? ['mensajes' => '手紙', 'notificaciones' => '知らせ', 'relicario' => '装飾', 'entrar' => '入口', 'biblioteca' => '書庫', 'susurros' => '囁き', 'salas' => '声', 'cuenta' => '鍵'][$zona] ?? '死者の都' ?></span><span class="riel-linea"></span><span class="riel-texto">NECROSPACE · 死者の都 · VISUAL KEI LATINOAMÉRICA</span></div>
+<div class="riel" aria-hidden="true"><span class="riel-kanji" lang="ja"><?= ZONAS[$zona][2] ?? ['mensajes' => '手紙', 'notificaciones' => '知らせ', 'relicario' => '装飾', 'entrar' => '入口', 'biblioteca' => '書庫', 'susurros' => '囁き', 'salas' => '声', 'cuenta' => '鍵', 'admin' => '番人'][$zona] ?? '死者の都' ?></span><span class="riel-linea"></span><span class="riel-texto">NECROSPACE · 死者の都 · VISUAL KEI LATINOAMÉRICA</span></div>
 <main id="contenido">
 <?php
 }

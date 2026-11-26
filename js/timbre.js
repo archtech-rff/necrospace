@@ -3,6 +3,10 @@
 // muestra la ventana para contestar. Desde Mensajes, los botones 📞 / 🎥 llaman.
 // El audio va directo entre los dos navegadores (js/voz.js).
 import { el } from './dom.js';
+import { activarFlotante, desactivarFlotante } from './flotante.js';
+
+// Dentro del marco de navegación (cuando ya hay una llamada abierta) no se llama ni se contesta aquí.
+const enMarco = window.top !== window;
 
 const ESPERA_MS = 8000;
 const sello = () => document.querySelector('input[name="sello"]')?.value || document.querySelector('meta[name="sello"]')?.content || '';
@@ -94,6 +98,8 @@ async function conectar(v, { clave, video, alColgar }) {
     boton('🎙', 'llamada-mic', (e) => { silencio = !silencio; reunion.silenciar(silencio); e.currentTarget.classList.toggle('apagado', silencio); e.currentTarget.setAttribute('aria-pressed', String(silencio)); }, 'Silenciar mi micrófono'),
     ...(video ? [boton('📷', 'llamada-cam', (e) => { camara = !camara; reunion.camara(camara); e.currentTarget.classList.toggle('apagado', !camara); }, 'Apagar mi cámara')] : []),
     boton('✕', 'llamada-colgar', () => { clearInterval(cuenta); reunion.salir({ colgarATodos: true }); alColgar?.(); cerrar(v, 'Llamada terminada.'); }, 'Colgar'),
+    // achicar la llamada a una ventanita para seguir navegando sin colgar
+    boton('⤡', 'llamada-achicar', () => v.raiz.classList.toggle('llamada-mini'), 'Achicar o agrandar la llamada'),
   );
   try {
     await reunion.entrar();
@@ -103,6 +109,11 @@ async function conectar(v, { clave, video, alColgar }) {
     cerrar(v, e.message, 4000);
     return null;
   }
+  activarFlotante({
+    tipo: 'llamada', etiqueta: v.nombre.textContent,
+    minimizar: (si) => v.raiz.classList.toggle('llamada-mini', si),
+    colgar: () => v.raiz.querySelector('.llamada-colgar')?.click(),
+  });
   return reunion;
 }
 
@@ -111,6 +122,7 @@ function cerrar(v, mensaje, ms = 1800) {
   v.estado.textContent = mensaje;
   v.botones.replaceChildren();
   v.raiz.classList.add('terminando');
+  desactivarFlotante();
   setTimeout(() => { v.raiz.remove(); enLlamada = false; }, ms);
 }
 
@@ -182,7 +194,7 @@ async function preguntar() {
   } catch { /* sin red */ }
 }
 
-if (document.body.hasAttribute('data-sesion')) {
+if (document.body.hasAttribute('data-sesion') && !enMarco) {
   setTimeout(preguntar, 1500);
   setInterval(preguntar, ESPERA_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) preguntar(); });
@@ -193,5 +205,6 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-llamar]');
   if (!b) return;
   e.preventDefault();
+  if (enMarco || window.__necroLlamada) { alert('Ya estás en una llamada. Cuélgala para empezar otra.'); return; }
   llamar(b.dataset.llamar, b.dataset.video === '1', b.dataset.nombre || '', b.dataset.avatar || null);
 });

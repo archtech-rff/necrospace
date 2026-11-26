@@ -36,9 +36,13 @@ $canciones = sb_leer('tumbas', [
 ]);
 
 $busqueda = trim((string) ($_GET['q'] ?? ''));
+// Explorar: listas de éxitos y artistas (Deezer, guardado unas horas)
+$explorar = musica_portada();
+$buscaArtista = mb_substr(trim((string) ($_GET['a'] ?? '')), 0, 60);
+$artistas = $buscaArtista !== '' ? deezer_buscar_artistas($buscaArtista, 10) : [];
 $resultados = $busqueda !== '' && $yo ? deezer_buscar($busqueda) : [];
 
-cabecera('Música', 'cementerio', ['portada', 'zonas', 'cementerio', 'escenario']);
+cabecera('Música', 'cementerio', ['portada', 'zonas', 'cementerio', 'escenario', 'musica']);
 // En la escena flotan hasta doce: las que tienen más flores.
 $destacadas = $canciones;
 usort($destacadas, fn($a, $b) => $b['flores_count'] <=> $a['flores_count']);
@@ -51,6 +55,48 @@ escena_capas('音楽', 'Música', 'Aquí las canciones no se entierran: se invoc
 <span class="invitacion-texto"><strong>¿Eres artista y quieres compartir tus proyectos?</strong><span>Sube tus demos, ensayos y rolas al Escenario: la escena te escucha.</span></span>
 <span class="invitacion-flecha">Ir al Escenario</span>
 </a>
+<section class="marco explorar" data-sombra id="explorar">
+<h2 class="marco-titulo">Explorar música</h2>
+<div class="marco-cuerpo">
+<form method="get" action="cementerio.php#explorar" class="buscador-fila" data-recargar role="search">
+<input type="search" name="a" value="<?= e($buscaArtista) ?>" maxlength="60" placeholder="Busca un artista o banda: Moi dix Mois, Ado, Ghost…" aria-label="Buscar artista">
+<button type="submit" class="boton">Buscar artista</button>
+</form>
+<?php if ($buscaArtista !== ''): ?>
+<h3 class="explorar-sub">Artistas: «<?= e($buscaArtista) ?>»</h3>
+<?php if (!$artistas): ?><p class="tenue">No apareció ningún artista con ese nombre.</p><?php endif ?>
+<div class="artistas-fila"><?php foreach ($artistas as $ar) echo tarjeta_artista($ar); ?></div>
+<?php endif ?>
+
+<?php if ($explorar['escena']): ?>
+<h3 class="explorar-sub">La escena <span lang="ja">ヴィジュアル系</span></h3>
+<div class="artistas-fila"><?php foreach ($explorar['escena'] as $ar) echo tarjeta_artista($ar); ?></div>
+<?php endif ?>
+
+<div class="explorar-listas">
+<?php if ($explorar['top']): ?>
+<div>
+<h3 class="explorar-sub">Lo que suena en el mundo</h3>
+<ol class="pistas"><?php foreach ($explorar['top'] as $i => $c) echo fila_pista($c, $i + 1); ?></ol>
+</div>
+<?php endif ?>
+<?php if ($explorar['rock']): ?>
+<div>
+<h3 class="explorar-sub">Lo más fuerte del rock</h3>
+<ol class="pistas"><?php foreach ($explorar['rock'] as $i => $c) echo fila_pista($c, $i + 1); ?></ol>
+</div>
+<?php endif ?>
+</div>
+
+<?php if ($explorar['artistas']): ?>
+<h3 class="explorar-sub">Artistas más escuchados hoy</h3>
+<div class="artistas-fila"><?php foreach ($explorar['artistas'] as $ar) echo tarjeta_artista($ar); ?></div>
+<?php endif ?>
+<?php if (!$explorar['top'] && !$explorar['escena']): ?><p class="tenue">Deezer no contestó en este momento. Recarga en un rato.</p><?php endif ?>
+<p class="tenue">Listas y muestras de 30 segundos de Deezer. Toca un artista para ver su página con discografía y conciertos.</p>
+</div>
+</section>
+
 <section class="marco" data-sombra id="invocar">
 <h2 class="marco-titulo">Invocar una canción</h2>
 <div class="marco-cuerpo">
@@ -99,4 +145,4 @@ escena_capas('音楽', 'Música', 'Aquí las canciones no se entierran: se invoc
 <?php endforeach ?>
 </div>
 <?php endif ?>
-<?php pie(['invocar', 'capas']);
+<?php pie(['invocar', 'capas', 'musica']);

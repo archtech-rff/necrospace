@@ -126,3 +126,132 @@ function cancion_extra(int $deezerId, string $titulo, string $artista): array
     }
     return $extra;
 }
+
+// ── Explorar música: listas de éxitos, artistas y su página ─────────────────
+// Lo que manda Deezer se guarda un rato en un archivo (no se le pregunta en cada visita).
+function deezer_cache(array $rutas, int $vida = 3600): array
+{
+    $dir = sys_get_temp_dir() . '/necrospace-deezer';
+    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    $salida = [];
+    $faltan = [];
+    foreach ($rutas as $clave => $ruta) {
+        $archivo = $dir . '/' . md5($ruta) . '.json';
+        if (is_file($archivo) && filemtime($archivo) > time() - $vida) {
+            $salida[$clave] = json_decode((string) file_get_contents($archivo), true);
+        } else {
+            $faltan[$clave] = DEEZER_API . $ruta;
+        }
+    }
+    if ($faltan) {
+        foreach (pedir_varias($faltan, 6) as $clave => $datos) {
+            if (is_array($datos) && !isset($datos['error'])) {
+                @file_put_contents($dir . '/' . md5($rutas[$clave]) . '.json', json_encode($datos));
+                $salida[$clave] = $datos;
+            } else {
+                $salida[$clave] = null;
+            }
+        }
+    }
+    return $salida;
+}
+
+function deezer_seguro(?string $url): ?string
+{
+    return $url && preg_match('#^https://([a-z0-9-]+\.)*(dzcdn\.net|deezer\.com)/#', $url) ? $url : null;
+}
+
+// Un artista de Deezer como lo usa el sitio.
+function deezer_artista(array $a): array
+{
+    return [
+        'id' => (int) ($a['id'] ?? 0),
+        'nombre' => mb_substr((string) ($a['name'] ?? ''), 0, 120),
+        'foto' => deezer_seguro($a['picture_medium'] ?? null),
+        'foto_grande' => deezer_seguro($a['picture_xl'] ?? $a['picture_big'] ?? null),
+        'fans' => (int) ($a['nb_fan'] ?? 0),
+        'albumes' => (int) ($a['nb_album'] ?? 0),
+    ];
+}
+
+// Una canción con su artista (para las listas): agrega el id del artista.
+function deezer_pista(array $t): array
+{
+    return deezer_cancion($t) + ['artista_id' => (int) ($t['artist']['id'] ?? 0), 'duracion' => (int) ($t['duration'] ?? 0)];
+}
+
+// Los artistas de la escena que se muestran en Música (se buscan por nombre en Deezer).
+const ARTISTAS_ESCENA = ['MALICE MIZER', 'X JAPAN', 'DIR EN GREY', 'the GazettE', 'Plastic Tree', 'Versailles', 'BUCK-TICK', 'LUNA SEA',
+    'Moi dix Mois', 'D\'espairsRay', 'L\'Arc~en~Ciel', 'MUCC', 'BABYMETAL', 'Mana', 'GACKT', 'hide'];
+
+function musica_portada(): array
+{
+    $rutas = ['top' => '/chart/0/tracks?limit=12', 'rock' => '/chart/152/tracks?limit=12', 'artistas' => '/chart/0/artists?limit=10'];
+    foreach (ARTISTAS_ESCENA as $i => $nombre) $rutas['e' . $i] = '/search/artist?' . http_build_query(['q' => $nombre, 'limit' => 1]);
+    $d = deezer_cache($rutas, 6 * 3600);
+    $escena = [];
+    foreach (ARTISTAS_ESCENA as $i => $nombre) {
+        $a = $d['e' . $i]['data'][0] ?? null;
+        if ($a) $escena[] = deezer_artista($a);
+    }
+    $pistas = fn($datos) => array_values(array_filter(array_map('deezer_pista', $datos['data'] ?? []), fn($c) => $c['deezer_id'] > 0));
+    return [
+        'top' => $pistas($d['top'] ?? []),
+        'rock' => $pistas($d['rock'] ?? []),
+        'artistas' => array_map('deezer_artista', $d['artistas']['data'] ?? []),
+        'escena' => $escena,
+    ];
+}
+
+function deezer_buscar_artistas(string $texto, int $cuantos = 8): array
+{
+    $d = deezer_cache(['a' => '/search/artist?' . http_build_query(['q' => $texto, 'limit' => $cuantos])], 3600);
+    return array_map('deezer_artista', $d['a']['data'] ?? []);
+}
+
+// Todo lo de un artista: datos, canciones más escuchadas, álbumes y artistas parecidos.
+function deezer_artista_completo(int $id): ?array
+{
+    if ($id <= 0) return null;
+    $d = deezer_cache([
+        'artista' => "/artist/$id", 'top' => "/artist/$id/top?limit=10",
+        'albumes' => "/artist/$id/albums?limit=24", 'parecidos' => "/artist/$id/related?limit=12",
+    ], 6 * 3600);
+    if (empty($d['artista']['id'])) return null;
+    $albumes = [];
+    foreach ($d['albumes']['data'] ?? [] as $al) {
+        $albumes[] = ['id' => (int) $al['id'], 'titulo' => mb_substr((string) $al['title'], 0, 120), 'portada' => deezer_seguro($al['cover_medium'] ?? null),
+            'fecha' => (string) ($al['release_date'] ?? ''), 'tipo' => (string) ($al['record_type'] ?? 'album')];
+    }
+    return [
+        'artista' => deezer_artista($d['artista']),
+        'top' => array_values(array_filter(array_map('deezer_pista', $d['top']['data'] ?? []), fn($c) => $c['deezer_id'] > 0)),
+        'albumes' => $albumes,
+        'parecidos' => array_map('deezer_artista', $d['parecidos']['data'] ?? []),
+    ];
+}
+
+function duracion(int $s): string
+{
+    return intdiv($s, 60) . ':' . str_pad((string) ($s % 60), 2, '0', STR_PAD_LEFT);
+}
+
+// Una fila de canción con su muestra de 30 s. El botón lo maneja js/musica.js.
+function fila_pista(array $c, int $n = 0): string
+{
+    $h = '<li class="pista-fila">';
+    if ($n) $h .= '<span class="pista-n">' . $n . '</span>';
+    $h .= '<img src="' . e($c['portada_url'] ?: 'assets/stickers/cd.svg') . '" alt="" width="48" height="48" loading="lazy">';
+    $h .= '<span class="pista-texto"><strong>' . e($c['titulo']) . '</strong><a href="artista.php?id=' . (int) ($c['artista_id'] ?? 0) . '">' . e($c['artista']) . '</a></span>';
+    if (!empty($c['duracion'])) $h .= '<span class="pista-dur tenue">' . duracion($c['duracion']) . '</span>';
+    if ($c['muestra']) $h .= '<button type="button" class="pista-play" data-muestra="' . e($c['muestra']) . '" aria-label="Escuchar 30 segundos de ' . e($c['titulo']) . '">▶</button>';
+    return $h . '</li>';
+}
+
+function tarjeta_artista(array $a): string
+{
+    return '<a class="artista-tarjeta" href="artista.php?id=' . (int) $a['id'] . '">'
+        . '<img src="' . e($a['foto'] ?: 'assets/stickers/cd.svg') . '" alt="" width="120" height="120" loading="lazy">'
+        . '<strong>' . e($a['nombre']) . '</strong>'
+        . ($a['fans'] ? '<span class="tenue">' . number_format($a['fans']) . ' fans</span>' : '') . '</a>';
+}

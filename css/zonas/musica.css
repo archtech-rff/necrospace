@@ -1,0 +1,45 @@
+/* Música: explorar, listas con muestra y página de artista */
+.explorar .buscador-fila { display: flex; gap: 8px; margin-bottom: 8px; }
+.explorar .buscador-fila input { flex: 1 1 auto; min-width: 0; font-size: 1.05rem; }
+.explorar-sub { font-size: var(--t-24, 1.4rem); margin: 22px 0 10px; }
+.explorar-listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 10px 32px; }
+
+.artistas-fila { display: grid; grid-auto-flow: column; grid-auto-columns: 140px; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; }
+.artista-tarjeta { display: grid; justify-items: center; gap: 6px; text-align: center; color: var(--texto); text-decoration: none; scroll-snap-align: start; }
+.artista-tarjeta img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 2px solid var(--borde); filter: grayscale(0.35) contrast(1.05); transition: filter 0.2s, border-color 0.2s; }
+.artista-tarjeta:hover img { filter: none; border-color: var(--acento-vivo); }
+.artista-tarjeta strong { font-size: 0.95rem; line-height: 1.2; }
+.artista-tarjeta .tenue { font-size: 0.75rem; }
+
+.pistas { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.pista-fila { display: grid; grid-template-columns: auto 48px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 4px; }
+.pista-fila:hover, .pista-fila.sonando { background: rgba(127, 214, 208, 0.08); }
+.pista-n { width: 2ch; text-align: right; color: var(--texto-tenue); font-variant-numeric: tabular-nums; }
+.pista-fila img { width: 48px; height: 48px; object-fit: cover; }
+.pista-texto { display: grid; min-width: 0; }
+.pista-texto > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pista-texto a { color: var(--texto-tenue); font-size: 0.9rem; }
+.pista-play { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--borde); background: transparent; color: var(--texto); cursor: pointer; font-size: 0.85rem; }
+.pista-play:hover, .pista-play.sonando { border-color: var(--acento-vivo); color: var(--acento-vivo); box-shadow: 0 0 12px rgba(127, 214, 208, 0.35); }
+
+.artista-heroe { position: relative; isolation: isolate; display: flex; align-items: flex-end; gap: 28px; padding: 48px max(20px, calc(50vw - 590px)) 36px;
+  width: 100vw; margin: -28px 0 24px calc(50% - 50vw); min-height: 380px; overflow: hidden; }
+.artista-heroe::before { content: ''; position: absolute; inset: -20px; z-index: -2; background: var(--foto) center 30% / cover no-repeat; filter: grayscale(0.6) blur(14px) brightness(0.45); transform: scale(1.1); }
+.artista-heroe::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--fondo) 0%, rgba(10, 12, 13, 0.5) 60%, rgba(10, 12, 13, 0.2)); }
+.artista-foto { width: 230px; height: 230px; object-fit: cover; border-radius: 50%; border: 3px solid #e8e2d2; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); flex: none; }
+.artista-tipo { letter-spacing: 0.2em; color: var(--acento-vivo); margin: 0; }
+.artista-datos h1 { font-size: clamp(2.6rem, 7vw, 5.5rem); line-height: 1; margin: 6px 0 10px; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8); }
+.artista-numeros { color: var(--texto-tenue); }
+.artista-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.artista-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 24px; align-items: start; }
+.artista-concierto { margin: 0 0 12px; }
+.albumes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+.album { display: grid; gap: 4px; color: var(--texto); text-decoration: none; }
+.album strong { font-size: 0.95rem; line-height: 1.25; }
+@media (max-width: 860px) {
+  .artista-heroe { flex-direction: column; align-items: flex-start; min-height: 0; padding-top: 28px; }
+  .artista-foto { width: 150px; height: 150px; }
+  .artista-columnas { grid-template-columns: minmax(0, 1fr); }
+  .pista-fila { grid-template-columns: auto 44px minmax(0, 1fr) auto; }
+  .pista-dur { display: none; }
+}

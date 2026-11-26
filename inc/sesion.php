@@ -2,6 +2,7 @@
 // Sesión: quién está dentro. PHP guarda el token de Supabase en la sesión del servidor;
 // al navegador solo le llega una cookie que no se puede leer desde JavaScript.
 require_once __DIR__ . '/supabase.php';
+date_default_timezone_set('America/Mexico_City');
 
 session_name('necropolis');
 session_set_cookie_params([
@@ -83,6 +84,18 @@ function yo(bool $forzar = false): ?array
         try {
             $yo = sb_rpc('mi_resumen') ?: null;
             if (!$yo) unset($_SESSION['sb']);                          // la cuenta ya no existe
+            // cuenta baneada: se cierra la sesión y se dice por qué y hasta cuándo
+            if ($yo && !empty($yo['baneado_hasta'])) {
+                $hasta = str_starts_with((string) $yo['baneado_hasta'], 'infinity') ? 'para siempre' : 'hasta el ' . date('d/m/Y', strtotime($yo['baneado_hasta']));
+                sesion_cerrar();
+                aviso('Tu cuenta está suspendida ' . $hasta . '. Motivo: ' . ($yo['ban_motivo'] ?: 'sin motivo') . '.', 'error');
+                $yo = null;
+            }
+            // "en línea": un latido cada minuto como máximo
+            if ($yo && time() - (int) ($_SESSION['latido'] ?? 0) > 60) {
+                $_SESSION['latido'] = time();
+                try { sb_rpc('latido'); } catch (ErrorSupabase) {}
+            }
         } catch (ErrorSupabase $error) {
             if ($error->getCode() === 401) unset($_SESSION['sb']);     // el token ya no sirve: sesión cerrada
             // cualquier otro fallo (la base no contesta) no cierra la sesión
@@ -146,6 +159,13 @@ function es_post(): bool
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') return false;
     if (!hash_equals(sello(), (string) ($_POST['sello'] ?? ''))) {
         aviso('El formulario caducó. Vuelve a intentarlo.', 'error');
+        return false;
+    }
+    // Silenciado por moderación: puede navegar, pero no publicar (la base también lo frena).
+    $libres = ['salir.php', 'entrar.php', 'cuenta.php', 'notificaciones.php', 'reportar.php', 'pago.php', 'caja.php', 'pasarela.php', 'admin.php', 'llamada.php'];
+    $quien = yo();
+    if ($quien && !empty($quien['silenciado_hasta']) && !in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), $libres, true)) {
+        aviso('Estás silenciado por moderación hasta el ' . date('d/m/Y H:i', strtotime($quien['silenciado_hasta'])) . '. Puedes ver todo, pero no publicar. Detalles en Mi cuenta.', 'error');
         return false;
     }
     return true;

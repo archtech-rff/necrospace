@@ -43,7 +43,7 @@ const DESCRIPCIONES = [
     'capilla' => 'Confesiones: confesiones anónimas que se apagan solas en 24 horas.',
     'galeria' => 'Galería de NecroSpace: outfits, cheki, fotos de lives y fanart de la comunidad visual kei.',
     'criptas' => 'Un perfil de NecroSpace: perfil al estilo MySpace con banda favorita, honmei, canción y muro.',
-    'relicario' => 'la Tienda de temas: temas, insignias y velas para tu perfil.',
+    'relicario' => 'la Tienda de temas: temas, insignias y stickers de la comunidad para tu perfil.',
 ];
 function describir(string $texto): void
 {

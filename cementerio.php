@@ -37,9 +37,9 @@ $canciones = sb_leer('tumbas', [
 
 $busqueda = trim((string) ($_GET['q'] ?? ''));
 // Explorar: listas de éxitos y artistas (Deezer, guardado unas horas)
-$explorar = musica_portada();
+try { $explorar = musica_portada(); } catch (Throwable) { $explorar = ['top' => [], 'rock' => [], 'artistas' => [], 'escena' => []]; }
 $buscaArtista = mb_substr(trim((string) ($_GET['a'] ?? '')), 0, 60);
-$artistas = $buscaArtista !== '' ? deezer_buscar_artistas($buscaArtista, 10) : [];
+try { $artistas = $buscaArtista !== '' ? deezer_buscar_artistas($buscaArtista, 10) : []; } catch (Throwable) { $artistas = []; }
 $resultados = $busqueda !== '' && $yo ? deezer_buscar($busqueda) : [];
 
 cabecera('Música', 'cementerio', ['portada', 'zonas', 'cementerio', 'escenario', 'musica']);

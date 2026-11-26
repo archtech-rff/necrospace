@@ -4,5 +4,5 @@ DirectoryIndex index.php
 ErrorDocument 404 /404.php
 
 # Los archivos internos y los SQL no se abren desde el navegador.
-RedirectMatch 404 /(inc|supabase|docs|\.kiro|\.git|\.github|node_modules|tests/php)(/|$)
+RedirectMatch 404 /(inc|supabase|docs|cache|\.kiro|\.git|\.github|node_modules|tests/php)(/|$)
 RedirectMatch 404 /(package(-lock)?\.json|\.gitignore|README\.md)$

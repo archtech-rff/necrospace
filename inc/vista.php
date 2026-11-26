@@ -440,6 +440,9 @@ set_exception_handler(function (Throwable $error): void {
     cabecera('Algo falló');
     echo estado('error', $error instanceof ErrorSupabase ? $error->getMessage() : 'Algo falló al armar esta página. Recarga en un momento.',
         '<a class="boton boton-fantasma" href="index.php">Volver a la ciudad</a>');
+    // a los admins se les dice qué falló, para poder arreglarlo
+    try { $quien = yo(); } catch (Throwable) { $quien = null; }
+    if (($quien['rol'] ?? '') === 'admin') echo '<p class="tenue" style="text-align:center">Detalle para admins: ' . e(get_class($error) . ': ' . $error->getMessage() . ' (' . basename($error->getFile()) . ':' . $error->getLine() . ')') . '</p>';
     pie();
 });
 

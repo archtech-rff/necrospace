@@ -8,10 +8,10 @@ require __DIR__ . '/inc/eventos.php';
 
 $id = (int) ($_GET['id'] ?? 0);
 if (!$id && trim((string) ($_GET['nombre'] ?? '')) !== '') {
-    $encontrado = deezer_buscar_artistas(trim((string) $_GET['nombre']), 1)[0] ?? null;
+    try { $encontrado = deezer_buscar_artistas(trim((string) $_GET['nombre']), 1)[0] ?? null; } catch (Throwable) { $encontrado = null; }
     if ($encontrado) redirigir('artista.php?id=' . $encontrado['id']);
 }
-$datos = deezer_artista_completo($id);
+try { $datos = deezer_artista_completo($id); } catch (Throwable) { $datos = null; }
 
 if (!$datos) {
     http_response_code(404);

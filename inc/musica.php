@@ -48,6 +48,20 @@ function deezer_una(int $id): ?array
 //   y género) y MusicBrainz (de dónde es el artista y desde cuándo).
 function pedir_varias(array $urls, int $segundos = 5): array
 {
+    if (!function_exists('curl_multi_init')) {   // algunos hostings lo apagan: una por una
+        $salida = [];
+        foreach ($urls as $clave => $url) {
+            $c = curl_init($url);
+            curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => $segundos,
+                CURLOPT_FOLLOWLOCATION => true, CURLOPT_USERAGENT => 'NecroSpace/1.0 (proyecto escolar; https://necrospace.42web.io)',
+                CURLOPT_HTTPHEADER => ['Accept: application/json']]);
+            $texto = curl_exec($c);
+            curl_close($c);
+            $datos = is_string($texto) ? json_decode($texto, true) : null;
+            $salida[$clave] = is_array($datos) ? $datos : null;
+        }
+        return $salida;
+    }
     $multi = curl_multi_init();
     $hilos = [];
     foreach ($urls as $clave => $url) {
@@ -131,22 +145,30 @@ function cancion_extra(int $deezerId, string $titulo, string $artista): array
 // Lo que manda Deezer se guarda un rato en un archivo (no se le pregunta en cada visita).
 function deezer_cache(array $rutas, int $vida = 3600): array
 {
-    $dir = sys_get_temp_dir() . '/necrospace-deezer';
-    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    // Carpeta de caché dentro del proyecto (en hosting gratuito /tmp a veces no se puede usar).
+    $dir = dirname(__DIR__) . '/cache';
+    $usable = (is_dir($dir) || (is_writable(dirname(__DIR__)) && @mkdir($dir, 0755))) && is_writable($dir);
     $salida = [];
     $faltan = [];
     foreach ($rutas as $clave => $ruta) {
-        $archivo = $dir . '/' . md5($ruta) . '.json';
-        if (is_file($archivo) && filemtime($archivo) > time() - $vida) {
-            $salida[$clave] = json_decode((string) file_get_contents($archivo), true);
+        $archivo = $dir . '/dz-' . md5($ruta) . '.json';
+        if ($usable && is_file($archivo) && filemtime($archivo) > time() - $vida) {
+            $salida[$clave] = json_decode((string) @file_get_contents($archivo), true);
         } else {
-            $faltan[$clave] = DEEZER_API . $ruta;
+            $faltan[$clave] = $ruta;
         }
     }
     if ($faltan) {
-        foreach (pedir_varias($faltan, 6) as $clave => $datos) {
+        $respuestas = [];
+        try {
+            $respuestas = pedir_varias(array_map(fn($r) => DEEZER_API . $r, $faltan), 6);
+        } catch (Throwable) {
+            foreach ($faltan as $clave => $ruta) $respuestas[$clave] = deezer_pedir($ruta);
+        }
+        foreach ($faltan as $clave => $ruta) {
+            $datos = $respuestas[$clave] ?? null;
             if (is_array($datos) && !isset($datos['error'])) {
-                @file_put_contents($dir . '/' . md5($rutas[$clave]) . '.json', json_encode($datos));
+                if ($usable) @file_put_contents($dir . '/dz-' . md5($ruta) . '.json', json_encode($datos));
                 $salida[$clave] = $datos;
             } else {
                 $salida[$clave] = null;

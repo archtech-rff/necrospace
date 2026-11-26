@@ -1,5 +1,5 @@
 // Portada: escritorio de los 2000. Las ventanas se arrastran desde su barra,
-// se minimizan y se cierran; la barra de tareas las vuelve a abrir.
+// se minimizan y se cierran (al recargar vuelven a aparecer).
 // Sin JavaScript todo se ve igual, solo que fijo.
 
 const escritorio = document.querySelector('.escritorio');
@@ -16,7 +16,7 @@ if (escritorio) {
   }
   function mostrar(v, visible) {
     v.hidden = !visible;
-    v.boton.setAttribute('aria-pressed', String(visible));
+    v.boton?.setAttribute('aria-pressed', String(visible));
     if (visible) activar(v);
   }
 
@@ -31,13 +31,13 @@ if (escritorio) {
       else if (v.classList.contains('activa')) mostrar(v, false);
       else activar(v);
     });
-    tareas.append(boton);
+    tareas?.append(boton);
     v.boton = boton;
 
     v.addEventListener('pointerdown', () => activar(v));
     v.querySelectorAll('[data-ventana]').forEach((b) => b.addEventListener('click', () => {
       mostrar(v, false);
-      v.boton.focus();
+      if (tareas) v.boton.focus();
     }));
 
     // Arrastrar desde la barra (solo en pantallas grandes).
@@ -66,27 +66,4 @@ if (escritorio) {
   }
   if (ventanas[0]) activar(ventanas[0]);
 
-  // Menú de Inicio
-  const inicio = escritorio.querySelector('.boton-inicio');
-  const menu = escritorio.querySelector('.menu-inicio');
-  const abrirMenu = (abrir) => {
-    menu.hidden = !abrir;
-    inicio.setAttribute('aria-expanded', String(abrir));
-    if (abrir) menu.querySelector('a')?.focus();
-  };
-  inicio.addEventListener('click', () => abrirMenu(menu.hidden));
-  document.addEventListener('click', (ev) => { if (!menu.hidden && !ev.target.closest('.menu-inicio, .boton-inicio')) abrirMenu(false); });
-  menu.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { abrirMenu(false); inicio.focus(); } });
-
-  // Reloj con la fecha en japonés: 23:59 · 11月25日
-  const reloj = escritorio.querySelector('.reloj');
-  const dar = () => {
-    const d = new Date();
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    reloj.textContent = `${hh}:${mm} · ${d.getMonth() + 1}月${d.getDate()}日`;
-    reloj.dateTime = d.toISOString();
-  };
-  dar();
-  setInterval(dar, 20000);
 }

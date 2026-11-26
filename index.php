@@ -104,15 +104,5 @@ cabecera('', 'portada', ['portada', 'zonas', 'eventos', 'social', 'escritorio'])
 </section>
 </div>
 
-<div class="barra-tareas">
-<button type="button" class="boton-inicio" aria-expanded="false" aria-controls="menu-inicio"><span lang="ja" aria-hidden="true">死</span> Inicio</button>
-<ul class="menu-inicio" id="menu-inicio" hidden>
-<?php foreach ($iconos as [$href, $nombre, $jp]): ?>
-<li><a href="<?= e($href) ?>"><?= e($nombre) ?> <span lang="ja"><?= $jp ?></span></a></li>
-<?php endforeach ?>
-</ul>
-<div class="tareas" aria-label="Ventanas abiertas"></div>
-<time class="reloj" aria-hidden="true"></time>
-</div>
 </section>
 <?php pie(['escritorio']);

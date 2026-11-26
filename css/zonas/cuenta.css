@@ -27,3 +27,4 @@
   .cuenta-datos { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .cuenta-datos dd { margin-bottom: 10px; }
 }
+.boton-peligro { background: #8f1d2c !important; color: #fff !important; border-color: #c2253a !important; }

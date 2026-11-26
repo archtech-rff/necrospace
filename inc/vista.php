@@ -186,7 +186,7 @@ function pie(array $scripts = []): void
 </main>
 <footer id="pie">
 <p class="pie-lema">Memento mori</p>
-<p class="pie-enlaces"><a href="pago.php">Precios</a> · <a href="<?= $yo ? 'cuenta.php' : 'entrar.php#entrar' ?>"><?= $yo ? 'Mi cuenta' : 'Entrar o crear cuenta' ?></a> · <a href="https://github.com/archtech-rff/necrospace" rel="noopener">Código en GitHub</a></p>
+<p class="pie-enlaces"><a href="pago.php">Precios</a> · <a href="<?= $yo ? 'cuenta.php' : 'entrar.php#entrar' ?>"><?= $yo ? 'Mi cuenta' : 'Entrar o crear cuenta' ?></a> · <a href="privacidad.php">Aviso de privacidad</a> · <a href="terminos.php">Términos</a> · <a href="https://github.com/archtech-rff/necrospace" rel="noopener">Código en GitHub</a></p>
 <p class="tenue">Proyecto de Portales Web de Edward Reyes y Yoel Moreno. Música de Deezer · mapa de Natural Earth.</p>
 </footer>
 <nav class="barra-movil" aria-label="Zonas principales">

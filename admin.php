@@ -88,6 +88,7 @@ $sinSql16 = $resumen === null;
 
 if ($tab === 'resumen') {
     try { $ingresos = sb_rpc('ingresos'); } catch (ErrorSupabase) { $ingresos = null; }
+    try { $estadisticas = sb_rpc('admin_estadisticas', ['p_dias' => 14]); } catch (ErrorSupabase) { $estadisticas = null; }   // falta 18
 }
 if ($tab === 'usuarios' && !$sinSql16) {
     $usuarios = sb_rpc('admin_usuarios', ['p_buscar' => (string) ($_GET['q'] ?? ''), 'p_filtro' => (string) ($_GET['filtro'] ?? 'todos'), 'p_orden' => (string) ($_GET['orden'] ?? 'reportes')]) ?: [];
@@ -133,6 +134,44 @@ function enlace_reportado(string $tipo, string $id): ?string
         'usuario' => 'cripta.php?u=' . rawurlencode($id),
         default => null,
     };
+}
+
+// Gráfica de barras de una sola serie (un valor por día), en SVG. Pasar el puntero sobre
+// una barra muestra el día y el número.
+function grafica_dias(string $titulo, array $dias, string $campo): string
+{
+    $valores = array_map(fn($d) => (int) $d[$campo], $dias);
+    $max = max(1, ...$valores);
+    $total = array_sum($valores);
+    $n = count($valores);
+    $ancho = 320; $alto = 120; $base = 100; $paso = $ancho / max(1, $n); $barra = max(4, $paso - 6);
+    $svg = '<svg viewBox="0 0 ' . $ancho . ' ' . $alto . '" class="grafica" role="img" aria-label="' . e($titulo . ': ' . $total . ' en ' . $n . ' días') . '">';
+    foreach ([0.5, 1] as $f) $svg .= '<line x1="0" x2="' . $ancho . '" y1="' . ($base - 86 * $f) . '" y2="' . ($base - 86 * $f) . '" class="grafica-guia"/>';
+    foreach ($valores as $i => $v) {
+        $h = $v ? max(3, 86 * $v / $max) : 0;
+        $x = $i * $paso + ($paso - $barra) / 2;
+        $dia = date('d/m', strtotime($dias[$i]['dia']));
+        $svg .= '<g class="grafica-punto"><title>' . e($dia . ': ' . $v) . '</title><rect x="' . round($x, 1) . '" y="0" width="' . round($paso, 1) . '" height="' . $base . '" fill="transparent"/>';
+        if ($h) $svg .= '<path class="grafica-barra" d="M' . round($x, 1) . ',' . $base . 'V' . round($base - $h + 3, 1) . 'q0,-3 3,-3h' . round($barra - 6, 1) . 'q3,0 3,3V' . $base . 'Z"/>';
+        $svg .= '</g>';
+    }
+    $svg .= '<line x1="0" x2="' . $ancho . '" y1="' . $base . '" y2="' . $base . '" class="grafica-eje"/>';
+    $svg .= '<text x="0" y="116" class="grafica-texto">' . e(date('d/m', strtotime($dias[0]['dia']))) . '</text>';
+    $svg .= '<text x="' . $ancho . '" y="116" text-anchor="end" class="grafica-texto">hoy</text>';
+    $svg .= '<text x="' . $ancho . '" y="' . ($base - 89) . '" text-anchor="end" class="grafica-texto">máx. ' . $max . '</text>';
+    return '<figure class="grafica-caja"><figcaption><strong>' . e($titulo) . '</strong><span>' . $total . ' en ' . $n . ' días</span></figcaption>' . $svg . '</figure>';
+}
+
+// Barras horizontales: cuánto hay de cada cosa.
+function grafica_totales(array $totales): string
+{
+    arsort($totales);
+    $max = max(1, ...array_values($totales));
+    $h = '<div class="totales">';
+    foreach ($totales as $nombre => $n) {
+        $h .= '<div class="total-fila" title="' . e($nombre . ': ' . $n) . '"><span>' . e($nombre) . '</span><span class="total-barra"><span style="width:' . round(100 * $n / $max, 1) . '%"></span></span><strong>' . (int) $n . '</strong></div>';
+    }
+    return $h . '</div>';
 }
 
 function celda($v): string
@@ -199,6 +238,22 @@ zona_cabeza('番人', 'Administración', 'Usuarios, reportes, eventos, puestos y
 <div><strong><?= (int) $resumen['publicaciones_hoy'] ?></strong>publicaciones hoy</div>
 <div><strong><?= (int) $resumen['mensajes_hoy'] ?></strong>mensajes hoy</div>
 </div>
+</div>
+</section>
+<?php endif ?>
+<?php if (!empty($estadisticas['dias'])): ?>
+<section class="marco" data-sombra>
+<h2 class="marco-titulo">Actividad de las últimas dos semanas</h2>
+<div class="marco-cuerpo">
+<div class="graficas">
+<?= grafica_dias('Usuarios nuevos', $estadisticas['dias'], 'usuarios') ?>
+<?= grafica_dias('Publicaciones', $estadisticas['dias'], 'publicaciones') ?>
+<?= grafica_dias('Mensajes', $estadisticas['dias'], 'mensajes') ?>
+<?= grafica_dias('Reportes', $estadisticas['dias'], 'reportes') ?>
+</div>
+<h3 class="mp-sub">Contenido en la ciudad</h3>
+<?= grafica_totales($estadisticas['zonas']) ?>
+<p class="tenue">Pasa el puntero sobre una barra para ver el número de ese día. Los datos completos están en la pestaña Base de datos.</p>
 </div>
 </section>
 <?php endif ?>

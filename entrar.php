@@ -37,6 +37,7 @@ if (es_post()) {
         $confirmar = false;
         $ok = intentar(function () use ($nombre, $username, $correo, $clave, &$confirmar) {
             exigir_captcha('registro');
+            if (empty($_POST['acepto'])) throw new ErrorSupabase('Para crear tu cuenta acepta los términos de uso y el aviso de privacidad.');
             if ($nombre === '' || mb_strlen($nombre) > 40) throw new ErrorSupabase('Escribe el nombre que verán los demás (hasta 40 caracteres).');
             if (!preg_match('/^[a-z0-9_]{3,20}$/', $username)) throw new ErrorSupabase('El nombre de usuario lleva de 3 a 20 caracteres: letras minúsculas, números o guion bajo.');
             if ($falla = clave_segura($clave)) throw new ErrorSupabase($falla);
@@ -78,6 +79,7 @@ escena_zona('mausoleo', '死者の都', 'Entra a la ciudad', 'Crea tu perfil o v
 <div class="campo"><label for="reg-correo">Correo</label><input type="email" id="reg-correo" name="correo" required autocomplete="email" value="<?= $panel === 'registro' ? e($correo) : '' ?>"></div>
 <div class="campo"><label for="reg-clave">Contraseña (mínimo 8, con letras y números)</label><div class="clave-fila"><input type="password" id="reg-clave" name="clave" minlength="8" maxlength="72" required autocomplete="new-password" data-fuerza="reg-fuerza"><button type="button" class="boton boton-fantasma boton-chico" data-ver-clave="reg-clave" aria-pressed="false">Ver</button></div><p class="pista fuerza" id="reg-fuerza" aria-live="polite"></p></div>
 <?= campo_captcha('registro') ?>
+<div class="campo"><label class="casilla"><input type="checkbox" name="acepto" value="1" required> Acepto los <a href="terminos.php" target="_blank">términos de uso</a> y el <a href="privacidad.php" target="_blank">aviso de privacidad</a>.</label></div>
 <div><button type="submit" class="boton">Crear mi perfil</button></div>
 <p class="tenue">Al entrar recibes 50 óbolos de bienvenida.</p>
 </form>
@@ -91,6 +93,7 @@ escena_zona('mausoleo', '死者の都', 'Entra a la ciudad', 'Crea tu perfil o v
 <div class="campo"><label for="ent-clave">Contraseña</label><div class="clave-fila"><input type="password" id="ent-clave" name="clave" required autocomplete="current-password"><button type="button" class="boton boton-fantasma boton-chico" data-ver-clave="ent-clave" aria-pressed="false">Ver</button></div></div>
 <?= campo_captcha('entrar') ?>
 <div><button type="submit" class="boton">Entrar</button></div>
+<p class="tenue"><a href="recuperar.php">¿Olvidaste tu contraseña?</a></p>
 </form>
 </div>
 </section>

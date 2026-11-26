@@ -51,6 +51,22 @@ if (es_post()) {
         redirigir('cuenta.php');
     }
 
+    if ($accion === 'borrar-cuenta') {
+        $ok = intentar(function () {
+            $correo = cuenta_auth()['email'] ?? '';
+            if (mb_strtolower(campo('confirmar')) !== 'borrar') throw new ErrorSupabase('Escribe BORRAR para confirmar.');
+            try { sb_auth('token?grant_type=password', ['email' => $correo, 'password' => (string) ($_POST['clave'] ?? '')]); }
+            catch (ErrorSupabase) { throw new ErrorSupabase('Tu contraseña no es correcta.'); }
+            sb_rpc('borrar_mi_cuenta');
+        });
+        if ($ok) {
+            sesion_cerrar();
+            aviso('Tu cuenta y todo lo que publicaste se borraron. Gracias por haber sido parte de NecroSpace.', 'info');
+            redirigir('index.php');
+        }
+        redirigir('cuenta.php#borrar');
+    }
+
     if ($accion === 'cerrar-todo') {
         try { sb_pedir('POST', '/auth/v1/logout?scope=global', null, [], sesion_token()); } catch (ErrorSupabase) {}
         sesion_cerrar();
@@ -123,6 +139,21 @@ zona_cabeza('鍵', 'Mi cuenta', 'Tu sesión, tu correo y tu contraseña.');
 <form method="post" action="salir.php" class="en-linea"><?= campo_sello() ?><button type="submit" class="boton boton-fantasma">Salir de este dispositivo</button></form>
 <form method="post" class="en-linea"><?= campo_sello() ?><input type="hidden" name="accion" value="cerrar-todo"><button type="submit" class="boton">Cerrar en todos los dispositivos</button></form>
 </div>
+</div>
+</section>
+
+<section class="marco" data-sombra id="borrar">
+<h2 class="marco-titulo">Borrar mi cuenta</h2>
+<div class="marco-cuerpo">
+<p>Se borran para siempre tu perfil, tus publicaciones, mensajes, canciones, fotos y todo lo demás. No se puede deshacer. Más detalles en el <a href="privacidad.php">aviso de privacidad</a>.</p>
+<form method="post" class="formulario" data-confirmar="¿Seguro? Tu cuenta se borra para siempre.">
+<?= campo_sello() ?><input type="hidden" name="accion" value="borrar-cuenta">
+<div class="fila">
+<div class="campo"><label for="bc-clave">Tu contraseña</label><input type="password" id="bc-clave" name="clave" required autocomplete="current-password"></div>
+<div class="campo"><label for="bc-conf">Escribe BORRAR</label><input id="bc-conf" name="confirmar" required autocomplete="off"></div>
+</div>
+<div><button type="submit" class="boton boton-peligro">Borrar mi cuenta</button></div>
+</form>
 </div>
 </section>
 

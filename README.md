@@ -22,8 +22,8 @@ Proyecto de Portales Web de **Edward Reyes** y **Yoel Moreno**.
 | **Susurros** 囁き | Frases de la gente flotando por la pantalla; se agarran para leerlas y se avientan. |
 | **Mensajes** 手紙 | Chat privado en vivo con emojis propios, **llamadas de voz y videollamadas** (WebRTC) que siguen en una ventanita mientras navegas. |
 | **Salas de voz** 声 | Salas creadas por usuarios para platicar, escuchar música, jugar o estudiar juntos (hasta 8 personas). |
-| **Mi cuenta** 鍵 | Sesión activa, último acceso, cambio de contraseña, cerrar sesión en todos lados y avisos de moderación. Captcha propio al entrar y registrarse. |
-| **Administración** 番人 | Usuarios con quién está en línea y cuántos reportes tiene; **mini perfil** para editar, dar óbolos, avisar, silenciar, banear o borrar; reportes, eventos, puestos, bitácora y pestaña **Base de datos** (tablas y consola SQL de solo lectura). |
+| **Mi cuenta** 鍵 | Sesión activa, último acceso, cambio de contraseña, **recuperar contraseña por correo**, cerrar sesión en todos lados, avisos de moderación y **borrar mi cuenta**. Captcha propio al entrar y registrarse. **Aviso de privacidad** y **términos de uso**. |
+| **Administración** 番人 | Usuarios con quién está en línea y cuántos reportes tiene; **mini perfil** para editar, dar óbolos, avisar, silenciar, banear o borrar; reportes, eventos, puestos, bitácora **gráficas de actividad** y pestaña **Base de datos** (tablas y consola SQL de solo lectura). |
 
 ## Cómo correrlo
 Pasos completos en `docs/PASOS.md`. En corto:
@@ -40,7 +40,7 @@ Pasos completos en `docs/PASOS.md`. En corto:
 - `css/base.css` colores y letras · `css/componentes.css` piezas · `css/luz.css` luz y sombras · `css/ambiente.css` materiales y movimiento de todo el sitio · `css/zonas/` lo de cada zona.
 - `assets/texturas/` piedra, papel, cuero, madera y terciopelo (generadas, sin fotos).
 - `js/escena.js` el cementerio 3D de la portada · `js/mundos.js` piezas 3D compartidas · `js/mundos/<zona>.js` la escena de cada zona · `js/luz.js` motor de luz · `js/extras.js` pétalos y fase de la luna · `js/codigo.js` filtro del HTML y CSS que escriben los usuarios · `js/pagina.js` detalles de todas las páginas · `js/ambiente.js` partículas de cada zona · `js/grimorio.js` pasar las hojas del libro.
-- `supabase/`: los SQL de la base, del `01` al `17` en orden (`16` es el panel de admin y `17` más conciertos) (tablas con RLS, funciones y contenido demo).
+- `supabase/`: los SQL de la base, del `01` al `18` en orden (`16` panel de admin, `17` más conciertos, `18` gráficas y borrar mi cuenta) (tablas con RLS, funciones y contenido demo).
 - `tests/`: pruebas automáticas (ver abajo) · `.github/workflows/pruebas.yml`: GitHub las corre solas en cada push.
 
 ## Cómo se reparte el trabajo
@@ -61,7 +61,7 @@ Pasos completos en `docs/PASOS.md`. En corto:
 | Qué | Cómo se corre | Qué revisa |
 |---|---|---|
 | PHP (16 pruebas) | `php tests/php/correr.php` | escape de HTML, redirecciones seguras, sello CSRF, colores, datos de Deezer, fechas, ciudades del mapa, sintaxis de todos los PHP |
-| JavaScript (11 pruebas) | `npm install` y luego `npm test` | el filtro del HTML de los perfiles y el ayudante que arma elementos |
+| JavaScript con **Jest** (16 pruebas) | `npm install` y luego `npm test` | el filtro del HTML de los perfiles, el ayudante que arma elementos y el medidor de contraseñas (con jsdom) |
 | En el navegador (12 pruebas) | abre `tests/navegador.html` con el sitio corriendo | el filtro de CSS y HTML con el motor real del navegador |
 | De humo (15 páginas) | `php tests/php/humo.php http://localhost:8000` | que cada página responda bien y sin errores de PHP; sirve también con el sitio ya publicado |
 
@@ -81,6 +81,6 @@ En Windows con XAMPP, en lugar de `php` usa `C:\xampp\php\php.exe`. GitHub corre
 - `.htaccess` esconde `inc/`, `supabase/`, `docs/`, `tests/php` y los archivos de Git.
 
 ## Tecnologías y créditos
-PHP 8, PostgreSQL en Supabase, HTML5 semántico, CSS (Grid y Flexbox, responsive) y JavaScript sin frameworks (módulos ES6, fetch, WebRTC); three.js para las escenas 3D; Git y GitHub Actions; jsdom para las pruebas de JS.
+PHP 8, PostgreSQL en Supabase, HTML5 semántico, CSS (Grid y Flexbox, responsive) y JavaScript sin frameworks (módulos ES6, fetch, WebRTC); three.js para las escenas 3D; Git y GitHub Actions; Jest y jsdom para las pruebas de JS.
 Imágenes decorativas (marcos, calaveras, cuervos, tramas y figuras de `assets/recortes/` y `assets/marcos/`): tomadas de Pinterest, sin fondo y pasadas a efecto fotocopia; los derechos son de sus autores.
 Tipografías de Google Fonts: UnifrakturMaguntia, Grenze Gotisch, EB Garamond, IM Fell English, Jacquard 24 y Shippori Mincho B1.

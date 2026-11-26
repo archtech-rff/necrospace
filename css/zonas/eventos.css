@@ -104,8 +104,8 @@
 .bandas-chips a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--borde); color: var(--texto); text-decoration: none; font-size: var(--t-14); background: rgba(0, 0, 0, 0.3); }
 .bandas-chips a span { font-size: 0.75rem; color: var(--texto-tenue); }
 .bandas-chips a[aria-current='page'], .bandas-chips a:hover { border-color: var(--acento-vivo); color: var(--acento-vivo); }
-.en-linea { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borde); }
-.en-linea h3 { margin: 0 0 6px; }
+.conciertos-web { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borde); }
+.conciertos-web h3 { margin: 0 0 6px; }
 .en-linea-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; margin: 10px 0; }
 .en-linea-estado:not(:empty)::before { content: '☾ '; }
 .boleto-web { border-style: dashed; }

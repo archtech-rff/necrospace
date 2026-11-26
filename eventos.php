@@ -106,7 +106,7 @@ escena_zona('tierra', '公演', 'Conciertos', 'Las bandas salen de Japón y ater
 <?php foreach ($bandas as $nombreBanda => $n): ?><a href="eventos.php?banda=<?= rawurlencode($nombreBanda) ?>#buscar"<?= mb_strtolower($banda) === mb_strtolower($nombreBanda) ? ' aria-current="page"' : '' ?>><?= e($nombreBanda) ?> <span><?= (int) $n ?></span></a><?php endforeach ?>
 </nav>
 <?php if ($q !== ''): ?>
-<section class="en-linea" id="en-linea" aria-live="polite"
+<section class="conciertos-web" id="en-linea" aria-live="polite"
   data-q="<?= e($q) ?>" data-sesion="<?= $yo ? '1' : '' ?>" data-admin="<?= $yo && $yo['rol'] === 'admin' ? '1' : '' ?>"
   data-existentes="<?= e(json_encode(array_map(fn($e) => mb_strtolower($e['banda'] . '|' . $e['fecha'] . '|' . $e['ciudad']), $todos), JSON_UNESCAPED_UNICODE)) ?>">
 <h3>En internet: «<?= e($q) ?>»</h3>

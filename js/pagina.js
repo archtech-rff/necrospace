@@ -131,7 +131,7 @@ async function recibir(respuesta, { historial = false, volver = false, mismaZona
 
   // si solo hubo un error, nada cambió: se queda lo que la persona escribió
   const soloError = doc.querySelector('.aviso-error') && !doc.querySelector('.aviso-exito, .aviso-info');
-  if (soloError && !historial && !volver) return;
+  if (soloError && !historial && !volver) { document.dispatchEvent(new CustomEvent('necropolis:error')); return; }
 
   const main = document.querySelector('main');
   const nuevo = doc.querySelector('main');

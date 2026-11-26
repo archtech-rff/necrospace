@@ -105,7 +105,7 @@ function cabecera(string $titulo, string $zona = '', array $css = []): void
 <?php
     // SEO: descripción por zona (o la que mande la página con describir()) y tarjeta para redes.
     $descripcion = $GLOBALS['descripcion'] ?? DESCRIPCIONES[$zona] ?? DESCRIPCIONES['portada'];
-    $privada = in_array($zona, ['mensajes', 'notificaciones'], true) || in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['admin.php', 'caja.php'], true);
+    $privada = in_array($zona, ['mensajes', 'notificaciones', 'cuenta'], true) || in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['admin.php', 'caja.php'], true);
     ?>
 <meta name="description" content="<?= e(mb_strimwidth($descripcion, 0, 160, '…')) ?>">
 <?php if ($privada): ?><meta name="robots" content="noindex"><?php endif ?>
@@ -152,7 +152,8 @@ function cabecera(string $titulo, string $zona = '', array $css = []): void
 <a class="friso-icono" href="notificaciones.php" title="Notificaciones" aria-label="Notificaciones<?= $pend['notificaciones'] ? ', ' . $pend['notificaciones'] . ' nuevas' : '' ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2 M6 17V11a6 6 0 0 1 12 0v6l2 2H4z M10 21h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><?php if ($pend['notificaciones']): ?><span class="insignia-num"><?= min(99, $pend['notificaciones']) ?></span><?php endif ?></a>
 <?php if (($yo['rol'] ?? '') === 'admin'): ?><a class="friso-icono" href="admin.php" title="Panel de administrador" aria-label="Panel de administrador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></a><?php endif ?>
 <a class="friso-obolos" href="relicario.php" title="Tus óbolos: gástalos en la Tienda de temas"><?= (int) $yo['obolos'] ?> óbolos</a>
-<a href="cripta.php?u=<?= rawurlencode($yo['username']) ?>"><?= e($yo['nombre_visible']) ?></a>
+<a class="friso-icono" href="cuenta.php" title="Mi cuenta: sesión y contraseña" aria-label="Mi cuenta: sesión y contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6z M9 11V8a3 3 0 0 1 6 0v3 M12 15v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></a>
+<a class="friso-yo" href="cripta.php?u=<?= rawurlencode($yo['username']) ?>" title="Sesión iniciada como @<?= e($yo['username']) ?>"><span class="sesion-luz" aria-hidden="true"></span><span class="friso-yo-nombre"><?= e($yo['nombre_visible']) ?></span><span class="visualmente-oculto"> (sesión iniciada)</span></a>
 <form method="post" action="salir.php" class="en-linea"><?= campo_sello() ?><button type="submit" class="enlace">Salir</button></form>
 <?php else: ?>
 <a class="boton boton-chico" href="entrar.php#entrar">Entrar</a>
@@ -164,7 +165,7 @@ function cabecera(string $titulo, string $zona = '', array $css = []): void
 <p class="aviso aviso-<?= e($tipo) ?>"<?= $tipo === 'error' ? ' role="alert"' : '' ?>><?= e($texto) ?></p>
 <?php endforeach ?>
 </div>
-<div class="riel" aria-hidden="true"><span class="riel-kanji" lang="ja"><?= ZONAS[$zona][2] ?? ['mensajes' => '手紙', 'notificaciones' => '知らせ', 'relicario' => '装飾', 'entrar' => '入口', 'biblioteca' => '書庫', 'susurros' => '囁き', 'salas' => '声'][$zona] ?? '死者の都' ?></span><span class="riel-linea"></span><span class="riel-texto">NECROSPACE · 死者の都 · VISUAL KEI LATINOAMÉRICA</span></div>
+<div class="riel" aria-hidden="true"><span class="riel-kanji" lang="ja"><?= ZONAS[$zona][2] ?? ['mensajes' => '手紙', 'notificaciones' => '知らせ', 'relicario' => '装飾', 'entrar' => '入口', 'biblioteca' => '書庫', 'susurros' => '囁き', 'salas' => '声', 'cuenta' => '鍵'][$zona] ?? '死者の都' ?></span><span class="riel-linea"></span><span class="riel-texto">NECROSPACE · 死者の都 · VISUAL KEI LATINOAMÉRICA</span></div>
 <main id="contenido">
 <?php
 }
@@ -185,6 +186,7 @@ function pie(array $scripts = []): void
 </main>
 <footer id="pie">
 <p class="pie-lema">Memento mori</p>
+<p class="pie-enlaces"><a href="pago.php">Precios</a> · <a href="<?= $yo ? 'cuenta.php' : 'entrar.php#entrar' ?>"><?= $yo ? 'Mi cuenta' : 'Entrar o crear cuenta' ?></a> · <a href="https://github.com/archtech-rff/necrospace" rel="noopener">Código en GitHub</a></p>
 <p class="tenue">Proyecto de Portales Web de Edward Reyes y Yoel Moreno. Música de Deezer · mapa de Natural Earth.</p>
 </footer>
 <nav class="barra-movil" aria-label="Zonas principales">

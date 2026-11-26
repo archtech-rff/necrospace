@@ -116,3 +116,16 @@
   .monedas i { animation: none !important; }
   .sticker-carta-img img { filter: none; }
 }
+
+/* Precios: tabla de planes */
+.tabla-precios { width: 100%; border-collapse: collapse; }
+.tabla-precios th, .tabla-precios td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--borde); }
+.tabla-precios thead th { color: var(--texto-tenue); font-weight: 500; }
+.tabla-precios tbody th { font-family: var(--titulo, inherit); white-space: nowrap; }
+.tabla-precios td strong { color: var(--acento-vivo); white-space: nowrap; }
+@media (max-width: 560px) {
+  .tabla-precios thead { display: none; }
+  .tabla-precios tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+  .tabla-precios th, .tabla-precios td { border: 0; padding: 0; }
+  .tabla-precios td:last-child { grid-column: 1 / -1; }
+}

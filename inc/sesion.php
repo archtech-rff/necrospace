@@ -34,7 +34,34 @@ function sesion_guardar(array $datos): void
         'token' => $datos['access_token'],
         'refresco' => $datos['refresh_token'],
         'vence' => time() + (int) ($datos['expires_in'] ?? 3600),
+        // cuándo y desde qué navegador empezó esta sesión (se conserva al renovar el token)
+        'desde' => $_SESSION['sb']['desde'] ?? time(),
+        'dispositivo' => $_SESSION['sb']['dispositivo'] ?? dispositivo_actual(),
     ];
+}
+
+// "Chrome en Android", a partir del navegador que hace la petición.
+function dispositivo_actual(): string
+{
+    $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+    $navegador = match (true) {
+        str_contains($ua, 'Edg/') => 'Edge',
+        str_contains($ua, 'OPR/') => 'Opera',
+        str_contains($ua, 'SamsungBrowser') => 'Samsung Internet',
+        str_contains($ua, 'Firefox/') => 'Firefox',
+        str_contains($ua, 'Chrome/'), str_contains($ua, 'CriOS/') => 'Chrome',
+        str_contains($ua, 'Safari/') => 'Safari',
+        default => 'un navegador',
+    };
+    $sistema = match (true) {
+        str_contains($ua, 'Android') => 'Android',
+        str_contains($ua, 'iPhone'), str_contains($ua, 'iPad') => 'iPhone/iPad',
+        str_contains($ua, 'Windows') => 'Windows',
+        str_contains($ua, 'Mac OS') => 'Mac',
+        str_contains($ua, 'Linux') => 'Linux',
+        default => 'otro sistema',
+    };
+    return $navegador . ' en ' . $sistema;
 }
 
 function sesion_cerrar(): void

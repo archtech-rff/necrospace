@@ -18,9 +18,24 @@ if (es_post() && campo('accion') === 'comprar') {
     redirigir($ok ? 'caja.php?pago=' . rawurlencode($pagoId) : 'pago.php');
 }
 
-cabecera('Óbolos y suscripción', 'relicario', ['portada', 'zonas', 'relicario']);
-escena_zona('relicario', '対価', 'Óbolos y suscripción', 'Lo único que cuesta dinero en la ciudad.', ['reliquias' => []]);
+describir('Precios de NecroSpace: usar la red social es gratis; los vendedores pagan $' . (int) $precios['suscripcion_mxn'] . ' MXN al mes por su puesto y hay paquetes de óbolos desde $19 MXN.');
+cabecera('Precios', 'relicario', ['portada', 'zonas', 'relicario']);
+escena_zona('relicario', '対価', 'Precios', 'Usar NecroSpace es gratis. Solo cuesta tener un puesto o comprar óbolos.', ['reliquias' => []]);
 ?>
+<section class="marco precios-resumen" data-sombra>
+<h2 class="marco-titulo">Cuánto cuesta</h2>
+<div class="marco-cuerpo">
+<table class="tabla-precios">
+<thead><tr><th scope="col">Plan</th><th scope="col">Precio</th><th scope="col">Qué incluye</th></tr></thead>
+<tbody>
+<tr><th scope="row">Fan</th><td><strong>Gratis</strong></td><td>Perfil con tu propio HTML y CSS, Comunidad, Música, Conciertos, Foro, Biblioteca, Susurros, mensajes, llamadas, salas de voz, bazar y stickers de la comunidad. Más <?= (int) $precios['obolos_bienvenida'] ?> óbolos de bienvenida.</td></tr>
+<tr><th scope="row">Vendedor</th><td><strong><?= precio($precios['suscripcion_mxn']) ?></strong> cada <?= (int) $precios['suscripcion_dias'] ?> días</td><td>Un puesto propio en el Mercado con catálogo, fotos y pedidos. NecroSpace cobra <?= (int) $precios['comision_pct'] ?> % de cada venta.</td></tr>
+<tr><th scope="row">Óbolos</th><td>Desde <strong><?= precio(min(array_column($precios['paquetes_obolos'], 'mxn'))) ?></strong></td><td>Moneda del sitio para temas, marcos e insignias de la Tienda de temas. También se ganan participando.</td></tr>
+</tbody>
+</table>
+<p class="tenue">Por ahora los cobros se hacen en una caja de prueba (no se cobra dinero real). Los precios los fija la base de datos, no el navegador.</p>
+</div>
+</section>
 <section class="marco" data-sombra>
 <h2 class="marco-titulo">Paquetes de óbolos</h2>
 <div class="marco-cuerpo">

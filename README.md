@@ -69,6 +69,8 @@ En Windows con XAMPP, en lugar de `php` usa `C:\xampp\php\php.exe`. GitHub corre
 - La Secret key de Supabase no está en ningún archivo del proyecto.
 - Todo texto escrito por usuarios se escapa con `htmlspecialchars` antes de mostrarse.
 - Todos los formularios llevan un sello contra envíos falsos (CSRF).
+- Captcha propio (imagen generada con GD en `captcha.php`, de un solo uso) y trampa para bots al crear cuenta y al entrar; 5 intentos fallidos bloquean 5 minutos.
+- Contraseñas de 8+ caracteres con letras y números; **Mi cuenta** (`cuenta.php`) muestra la sesión activa, último acceso y dispositivo, y permite cambiar la contraseña (pide la actual) o cerrar sesión en todos los dispositivos.
 - El token de la sesión vive en el servidor; al navegador solo le llega una cookie que JavaScript no puede leer.
 - El CSS y HTML propios de los perfiles se filtran antes de mostrarse: sin scripts, formularios ni páginas incrustadas.
 - Los mensajes directos solo los ven las dos personas de la conversación (lo decide la base con RLS), y hay freno contra spam (20 por minuto).

@@ -253,3 +253,11 @@ main > .marco + .marco, main > .marco + .editar, main > .editar + .marco, main >
 .reportar form { margin-top: 8px; }
 
 .visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Sesión iniciada: punto verde junto al nombre en el friso (y en Mi cuenta) */
+.friso-yo { display: inline-flex; align-items: center; gap: 7px; }
+.sesion-luz { display: inline-block; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--exito, #7fd67f); box-shadow: 0 0 0 2px rgba(127, 214, 127, 0.18), 0 0 8px rgba(127, 214, 127, 0.7); }
+.pie-enlaces a { color: var(--texto); }
+@media (max-width: 720px) {
+  .friso-yo-nombre { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

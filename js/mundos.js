@@ -22,7 +22,8 @@ function escenario(canvas, { fondo = 0x090b0c, niebla = 0x141a1b, densidad = 0.0
   } catch {
     return null;
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  // en celular, menos pixeles: se ve igual de nítido y va mucho más fluido
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.25 : 1.75));
   renderer.shadowMap.enabled = sombras;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

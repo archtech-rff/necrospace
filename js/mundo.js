@@ -1,8 +1,12 @@
 // Arranca la escena 3D de la zona: <canvas data-mundo="capilla">.
 // Cada escena vive en js/mundos/<zona>.js y recibe los datos de la página.
 // En celular o equipos modestos no se arranca el 3D: se queda el fondo pintado (más fluido).
-const ligero = matchMedia('(max-width: 900px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 2;
-const lienzo = ligero ? null : document.querySelector('canvas[data-mundo]');
+// El planeta de Conciertos sí arranca siempre: es el mapa de la zona, no un adorno (y es ligero).
+const ESENCIALES = ['tierra'];
+const candidato = document.querySelector('canvas[data-mundo]');
+const ligero = !ESENCIALES.includes(candidato?.dataset.mundo)
+  && (matchMedia('(max-width: 900px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 2);
+const lienzo = ligero ? null : candidato;
 if (ligero) document.body.classList.add('sin-mundo');
 if (lienzo) {
   const datos = JSON.parse(document.getElementById('mundo-datos')?.textContent || '{}');

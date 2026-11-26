@@ -249,13 +249,15 @@ fieldset.campo legend { padding: 0; margin-bottom: 6px; font-size: var(--t-16); 
   .colgante, .sellos, .petalo { display: none !important; }
   body { animation: none; }
   /* escenas sin 3D: más bajitas, con un collage de fondo */
-  .escena-zona { height: auto; min-height: 260px; padding-bottom: 40px;
+  body:not([data-zona='eventos']) .escena-zona { height: auto; min-height: 260px; padding-bottom: 40px;
     background:
       linear-gradient(rgba(6, 6, 8, 0.6), rgba(6, 6, 8, 0.9)),
       url('../assets/recortes/hueso/calavera-sol.webp') 90% 30% / auto 80% no-repeat,
       radial-gradient(circle, rgba(232, 226, 210, 0.12) 1px, transparent 1.4px) 0 0 / 6px 6px,
       var(--fondo); }
-  .escena-zona canvas, .escena-zona .escena-pista { display: none; }
+  body:not([data-zona='eventos']) .escena-zona canvas, .escena-zona .escena-pista { display: none; }
+  /* Conciertos sí lleva su planeta en celular (es el mapa de la zona) */
+  body[data-zona='eventos'] .escena-zona { height: clamp(440px, 68vh, 560px); }
   .escena-zona-titulo h1 { animation: none; }
   .capa-hechicero.hechicero-contorno { filter: drop-shadow(0 0 1px #e8e2d2); }
   .capa-sol, .capa-cuervos, .capa-plumas { filter: none; }

@@ -1,0 +1,73 @@
+/* NecroSpace · Escenario: grabaciones de artistas de la comunidad.
+   Cada grabación es un flyer fotocopiado pegado en la pared del foro de un bar:
+   portada en blanco y negro, título en fraktur y el reproductor abajo. */
+
+.escenario-migas { margin: 0 0 6px; }
+.escenario-subir { margin-bottom: 40px; }
+.escenario-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; align-items: end; }
+.escenario-form .escenario-archivo, .escenario-form .escenario-desc,
+.escenario-form .escenario-progreso, .escenario-form .pista { grid-column: 1 / -1; }
+.escenario-archivo input[type='file'] { padding: 14px; border: 1px dashed color-mix(in srgb, var(--hueso) 55%, transparent); background: rgba(0, 0, 0, 0.35); width: 100%; }
+.escenario-progreso { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--t-14); }
+.escenario-barra { flex: 1; height: 10px; border: 1px solid var(--hueso); background: #000; }
+.escenario-barra span { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--hueso) 0 6px, transparent 6px 8px); transition: width 0.2s linear; }
+.escenario-progreso.con-error .escenario-estado { color: var(--error); }
+.escenario-progreso.con-error .escenario-barra { display: none; }
+
+.escenario-titulo { font-family: var(--fraktur); font-weight: 400; font-size: 2.4rem; margin: 0 0 12px; }
+.escenario-buscar { display: flex; gap: 8px; max-width: 560px; margin-bottom: 4px; }
+.escenario-buscar input { flex: 1; min-width: 0; }
+
+.grabaciones { list-style: none; margin: 18px 0 40px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 26px; }
+.grabacion {
+  position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 14px;
+  color: var(--tinta); background: #e8e2d2 url('../../assets/grano.png') 0 0 / 220px 220px; background-blend-mode: multiply;
+  border: 1px solid #000; box-shadow: 7px 7px 0 #000;
+}
+.grabacion:nth-child(odd) { rotate: -0.5deg; }
+.grabacion:nth-child(3n) { rotate: 0.6deg; }
+/* cinta que pega el flyer a la pared */
+.grabacion::before { content: ''; position: absolute; top: -10px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: rgba(232, 226, 210, 0.55); border: 1px solid rgba(0, 0, 0, 0.15); rotate: -3deg; }
+.grabacion-portada img, .grabacion-sin { display: block; width: 150px; height: 150px; object-fit: cover; border: 1px solid #000; filter: grayscale(1) contrast(1.2); }
+.grabacion-sin { display: grid; place-items: center; font-family: var(--fraktur); font-size: 4.5rem; color: #e8e2d2; background: radial-gradient(circle, #222 1px, transparent 1.5px) 0 0 / 6px 6px, #0e0d0d; }
+.grabacion-genero { display: inline-block; margin: 0 0 4px; padding: 1px 8px; font-size: 0.75rem; letter-spacing: 0.1em; color: #e8e2d2; background: #0e0d0d; }
+.grabacion-titulo { margin: 0; font-family: var(--fraktur); font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--tinta); text-shadow: none; overflow-wrap: anywhere; }
+.grabacion-proyecto { margin: 4px 0 6px; font-family: var(--gotica); font-weight: 700; font-size: 1.05rem; }
+.grabacion .tenue { color: #4b4845; font-family: var(--texto-fuente); font-weight: 400; font-size: var(--t-14); }
+.grabacion a { color: #1d4a4f; }
+.grabacion-desc { font-size: var(--t-16); line-height: 1.45; max-height: 7.3em; overflow: auto; }
+.grabacion-desc p { margin: 0 0 6px; }
+.grabacion-audio { display: block; width: 100%; height: 40px; margin: 8px 0 4px; filter: grayscale(1) contrast(1.1); }
+.grabacion-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
+.grabacion-pie form { margin: 0; }
+.grabacion .enlace { color: #8a1626; }
+
+@media (max-width: 720px) {
+  .escenario-form { grid-template-columns: 1fr; }
+  .grabacion { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .grabacion-portada img, .grabacion-sin { width: 96px; height: 96px; }
+  .grabacion-sin { font-size: 3rem; }
+  .grabacion-titulo { font-size: 1.4rem; }
+  .grabacion-audio { grid-column: 1 / -1; }
+  .escenario-titulo { font-size: 1.9rem; }
+}
+
+/* ── En la página de Música: la invitación al Escenario ── */
+.invitacion-escenario {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px;
+  margin: 26px 0 34px; padding: 18px 22px; color: var(--texto); text-decoration: none;
+  border: 1px solid var(--hueso); box-shadow: 6px 6px 0 #000;
+  background: linear-gradient(100deg, rgba(10, 10, 10, 0.92) 40%, rgba(10, 10, 10, 0.55)), url('../../assets/grano.png') 0 0 / 220px 220px, #121212;
+}
+.invitacion-escenario::after { content: ''; position: absolute; right: -30px; top: -40px; z-index: -1; width: 240px; height: 240px; opacity: 0.35; background: url('../../assets/recortes/hueso/notas-tinta.webp') center / contain no-repeat; }
+.invitacion-escenario:hover, .invitacion-escenario:focus-visible { color: var(--texto); border-color: var(--acento-vivo); box-shadow: 9px 9px 0 #000; }
+.invitacion-kanji { font-family: var(--japones); font-weight: 800; font-size: 1.6rem; writing-mode: vertical-rl; padding: 4px 6px; color: var(--tinta); background: var(--hueso); }
+.invitacion-texto strong { display: block; font-family: var(--fraktur); font-weight: 400; font-size: 1.9rem; line-height: 1.1; }
+.invitacion-texto span { color: var(--texto-tenue); }
+.invitacion-flecha { font-family: var(--gotica); font-weight: 800; padding: 8px 14px; color: var(--tinta); background: var(--hueso); box-shadow: 3px 3px 0 #000; white-space: nowrap; }
+@media (max-width: 720px) {
+  .invitacion-escenario { grid-template-columns: auto 1fr; }
+  .invitacion-flecha { grid-column: 1 / -1; justify-self: start; }
+  .invitacion-texto strong { font-size: 1.5rem; }
+}

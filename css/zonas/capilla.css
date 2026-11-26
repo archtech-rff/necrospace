@@ -1,0 +1,102 @@
+/* NecroSpace · Capilla: un altar de piedra bajo un vitral ojival.
+   La luz del vitral respira; cada vela suelta su hilo de humo. */
+
+.capilla { position: relative; margin-top: 40px; isolation: isolate; }
+
+/* ── Vitral ─────────────────────────────────────────────────────────────── */
+.vitral {
+  position: relative; width: min(300px, 64vw); aspect-ratio: 3 / 4.4; margin: 0 auto -170px; z-index: -1;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  /* plomo: el emplomado que separa los vidrios */
+  background:
+    radial-gradient(circle at 50% 30%, transparent 0 20%, #0B0D0E 20% 21.5%, transparent 21.5%),
+    repeating-conic-gradient(from 0deg at 50% 30%, transparent 0 13deg, #0B0D0E 13deg 15deg),
+    linear-gradient(#0B0D0E, #0B0D0E) 50% 0 / 6px 100% no-repeat,
+    linear-gradient(#0B0D0E, #0B0D0E) 0 62% / 100% 6px no-repeat,
+    linear-gradient(#0B0D0E, #0B0D0E) 0 80% / 100% 6px no-repeat,
+    /* vidrios */
+    conic-gradient(from 10deg at 50% 30%, #1F6F7A, #2D8F84, #173E66, #4A2D7A, #1F6F7A, #8A1626 52%, #1F6F7A 56%, #2E6E9C, #173E66, #2D8F84, #1F6F7A);
+  border: 10px solid #1C2221;
+  box-shadow: inset 0 0 0 2px #3C4745, 0 0 0 2px #000, 0 0 90px 10px rgba(80, 180, 190, 0.22);
+  filter: saturate(0.85) brightness(0.8);
+  animation: vitral-respira 9s ease-in-out infinite;
+  mask: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+.vitral::after {
+  /* el rayo de luz que entra */
+  content: ''; position: absolute; left: 10%; right: 10%; top: 30%; height: 160%; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(127, 214, 208, 0.18), transparent 70%);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  filter: blur(14px); mix-blend-mode: screen;
+}
+@keyframes vitral-respira { 0%, 100% { filter: saturate(0.85) brightness(0.72); } 50% { filter: saturate(1.05) brightness(1); } }
+
+/* ── Altar ──────────────────────────────────────────────────────────────── */
+.capilla .altar {
+  position: relative; margin-top: 0; padding: 60px 26px 70px;
+  border: 0; border-radius: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(244, 231, 192, 0.09), transparent 70%),
+    linear-gradient(to bottom, rgba(10, 12, 13, 0.6), transparent 30%),
+    url('../../assets/texturas/piedra.webp'),
+    linear-gradient(to bottom, #1A1F1F, #0E1212);
+  box-shadow: inset 0 8px 0 #2A3231, inset 0 10px 0 #000, inset 0 -40px 60px -20px #000, 0 30px 50px -20px #000;
+}
+/* el borde del altar: una moldura de piedra */
+.capilla .altar::before {
+  content: ''; position: absolute; left: -10px; right: -10px; top: -14px; height: 22px; pointer-events: none;
+  background: url('../../assets/texturas/piedra.webp'), linear-gradient(to bottom, #59625F, #2B3231);
+  box-shadow: 0 6px 10px #000, inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+/* ── Velas: cera derretida y humo ───────────────────────────────────────── */
+.capilla .confesion { position: relative; }
+.capilla .confesion .vela::before {
+  content: ''; position: absolute; left: 50%; bottom: calc(var(--alto) + 30px); width: 14px; height: 90px; margin-left: -7px; pointer-events: none;
+  background: radial-gradient(ellipse 40% 50% at 50% 100%, rgba(200, 210, 210, 0.22), transparent 70%);
+  filter: blur(4px); transform-origin: bottom center;
+  animation: humo 4.5s ease-in-out infinite;
+}
+@keyframes humo {
+  0% { transform: translateY(10px) scaleX(0.6) skewX(0); opacity: 0; }
+  30% { opacity: 0.8; }
+  100% { transform: translateY(-40px) scaleX(1.8) skewX(12deg); opacity: 0; }
+}
+.capilla .confesion:nth-child(even) .vela::before { animation-duration: 5.6s; animation-delay: -2s; }
+/* gotas de cera que escurren */
+.capilla .cera { position: relative; }
+.capilla .cera::after {
+  content: ''; position: absolute; top: 0; left: 4px; width: 6px; height: 26%; border-radius: 0 0 4px 4px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--cera) 80%, #fff), var(--cera));
+  box-shadow: 18px 0 0 -1px var(--cera), 10px 8px 0 -2px var(--cera);
+}
+
+/* confesión: un papelito doblado, apoyado junto a su vela */
+.capilla .confesion blockquote {
+  position: relative; padding: 14px 16px 16px; max-width: 26ch;
+  color: #2A221B; font-family: 'IM Fell English', var(--texto-fuente); font-size: 1.08rem; line-height: 1.45;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 244, 214, 0.5), transparent 70%),
+    radial-gradient(120% 100% at 50% 50%, transparent 60%, rgba(74, 56, 30, 0.35) 100%),
+    url('../../assets/texturas/papel.webp'), #D6CFBA;
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.85), inset 0 -10px 12px -10px rgba(74, 56, 30, 0.5);
+  transform: rotate(var(--giro, -1.5deg));
+  text-shadow: none;
+  transition: transform 0.3s ease;
+}
+.capilla .confesion:nth-child(3n + 2) blockquote { --giro: 1.8deg; }
+.capilla .confesion:nth-child(3n) blockquote { --giro: -0.6deg; }
+
+.capilla .confesion-mia blockquote { color: #1D4A4F; }
+.capilla .confesion figcaption .tenue { color: #9AA6A3; }
+
+/* al encender una vela: un destello */
+.capilla .confesion.recien .llama { animation: prender 1.2s ease-out, parpadeo var(--dur, 2.6s) ease-in-out var(--ret, 0s) infinite; }
+@keyframes prender { 0% { transform: scale(0.1); filter: brightness(4); } 40% { transform: scale(1.6); } 100% { transform: scale(1); } }
+
+@media (max-width: 720px) {
+  .vitral { margin-bottom: -130px; }
+  .capilla .altar { padding: 50px 8px 50px; }
+  .capilla .confesion blockquote { font-size: 0.98rem; }
+}

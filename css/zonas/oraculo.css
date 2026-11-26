@@ -1,0 +1,54 @@
+/* NecroSpace · Oráculo: la luna gira despacio en su halo, el presagio es una
+   carta que se voltea al llegar y las estrellas las dibuja js/ambiente.js. */
+
+.oraculo .luna-hoy { background-image: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(127, 214, 208, 0.10), transparent 70%), url('../../assets/texturas/piedra.webp'); }
+.oraculo .luna { animation: luna-sube 2s cubic-bezier(0.2, 0.8, 0.2, 1) both, luna-flota 9s ease-in-out 2s infinite; }
+@keyframes luna-sube { from { transform: translateY(60px) scale(0.85); opacity: 0; filter: blur(6px) drop-shadow(0 0 26px rgba(127, 214, 208, 0.28)); } to { transform: none; opacity: 1; } }
+@keyframes luna-flota { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+/* anillos que giran alrededor de la luna */
+.luna-marco { position: relative; display: grid; place-items: center; padding: 26px; }
+.luna-marco::before, .luna-marco::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  border: 1px dashed rgba(185, 194, 191, 0.35);
+  animation: anillo 60s linear infinite;
+}
+.luna-marco::after { inset: 12px; border-style: dotted; border-color: rgba(127, 214, 208, 0.35); animation-duration: 40s; animation-direction: reverse; }
+@keyframes anillo { to { transform: rotate(360deg); } }
+.luna-nombre { animation: tinta-luna 2.4s ease-out both 0.4s; }
+@keyframes tinta-luna { from { opacity: 0; letter-spacing: 0.3em; filter: blur(4px); } to { opacity: 1; letter-spacing: normal; filter: none; } }
+
+/* ── El presagio: una carta de tarot ────────────────────────────────────── */
+.carta { perspective: 1400px; }
+.carta-interior {
+  position: relative; display: grid; min-height: 360px;
+  transform-style: preserve-3d; animation: voltear 1.6s cubic-bezier(0.3, 0.1, 0.2, 1) 0.6s both;
+}
+@keyframes voltear { from { transform: rotateY(180deg) rotateZ(-4deg); } to { transform: rotateY(0) rotateZ(0); } }
+.carta-cara, .carta-dorso {
+  grid-area: 1 / 1; backface-visibility: hidden; border-radius: 14px;
+  box-shadow: 0 0 0 1px #000, 0 26px 40px -12px #000;
+}
+.carta-cara {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px 26px; text-align: center;
+  color: #1A1613;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 248, 228, 0.55), transparent 70%),
+    radial-gradient(120% 100% at 50% 50%, transparent 60%, rgba(74, 56, 30, 0.4) 100%),
+    url('../../assets/texturas/papel.webp'), #D9D2BE;
+  outline: 2px solid #1A1613; outline-offset: -12px;
+}
+.carta-cara .carta-num { font-family: var(--fraktur); font-size: var(--t-30); color: #8A1626; }
+.carta-cara .carta-figura { width: 92px; height: 92px; filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.3)); }
+.carta-cara .epitafio { font-family: 'IM Fell English', var(--texto-fuente); font-style: italic; font-size: var(--t-22); line-height: 1.35; color: #1A1613; }
+.carta-cara .carta-nombre { font-family: var(--fraktur); font-size: var(--t-22); letter-spacing: 0.04em; border-top: 1px solid #5A5143; padding-top: 8px; }
+.carta-dorso {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 22%, #7FD6D0 22% 23%, transparent 23% 30%, rgba(127, 214, 208, 0.5) 30% 30.6%, transparent 30.6%),
+    repeating-conic-gradient(from 0deg at 50% 50%, #0B1213 0 10deg, #102022 10deg 20deg),
+    #0B1213;
+  outline: 2px solid #6D7775; outline-offset: -12px;
+}
+.carta:hover .carta-interior { animation: none; transform: rotateY(8deg) rotateX(4deg); transition: transform 0.4s ease; }
+
+@media (prefers-reduced-motion: reduce) { .carta-interior { animation: none; } }

@@ -1,0 +1,64 @@
+/* NecroSpace · escena 3D de cada zona: ocupa el ancho completo arriba de la página,
+   con el título encima como en la portada, y se funde con el contenido de abajo. */
+
+.escena-zona {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: 100vw; margin: -28px 0 8px calc(50% - 50vw);
+  height: clamp(480px, 76vh, 780px);
+  display: flex; align-items: flex-start;
+  padding: 36px max(20px, calc(50vw - 590px)) 64px;
+  /* mientras carga (o si no hay 3D): un fondo pintado de la misma zona */
+  background:
+    radial-gradient(ellipse 60% 70% at 70% 30%, var(--zona-luz, rgba(127, 214, 208, 0.16)), transparent 70%),
+    radial-gradient(ellipse 120% 60% at 50% 120%, rgba(0, 0, 0, 0.9), transparent 70%),
+    var(--fondo);
+}
+.escena-zona canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
+.con-mundo .escena-zona canvas { opacity: 1; }
+/* se funde con la página por abajo */
+.escena-zona::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 160px; z-index: 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--fondo));
+}
+
+.escena-zona-titulo { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 18px; max-width: 760px; pointer-events: none; }
+.escena-zona-titulo::before {
+  /* penumbra para que el título siempre se lea sobre la escena */
+  content: ''; position: absolute; inset: -70px -110px -50px -140px; z-index: -1;
+  background: radial-gradient(closest-side, rgba(4, 6, 7, 0.82), rgba(4, 6, 7, 0.45) 60%, transparent);
+}
+.escena-zona-titulo .tategaki { font-size: var(--t-44); }
+.escena-zona-titulo h1 {
+  font-size: clamp(3rem, 7.4vw, 6rem); line-height: 0.95;
+  text-shadow: 4px 4px 0 #000, 0 0 44px var(--zona-brillo, rgba(127, 214, 208, 0.6)), 0 14px 34px rgba(0, 0, 0, 0.9);
+  animation: titulo-aparece 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.2s, respira-titulo 6s ease-in-out 1.8s infinite;
+}
+.escena-zona-titulo .jp { font-size: var(--t-22); }
+.escena-zona-titulo p { font-size: var(--t-18); max-width: 40ch; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95); margin-top: 8px; }
+.escena-zona-titulo a, .escena-zona-titulo button { pointer-events: auto; }
+@keyframes titulo-aparece { from { opacity: 0; letter-spacing: 0.12em; filter: blur(8px); } to { opacity: 1; letter-spacing: normal; filter: none; } }
+
+.escena-zona .escena-pista {
+  position: absolute; left: 0; right: 0; bottom: 70px; z-index: 1;
+  display: block; text-align: center;
+  font-size: var(--t-16); font-style: italic; color: var(--texto-tenue); text-shadow: 0 1px 8px #000; pointer-events: none;
+}
+/* la flor de la cabecera normal sobra cuando hay escena */
+body:has(.escena-zona) .zona-cabeza { display: none; }
+
+/* colores de cada zona */
+[data-zona='capilla'] { --zona-luz: rgba(127, 214, 208, 0.22); }
+[data-zona='grimorio'] { --zona-luz: rgba(244, 231, 192, 0.16); --zona-brillo: rgba(244, 231, 192, 0.55); }
+[data-zona='mercado'] { --zona-luz: rgba(244, 210, 150, 0.16); --zona-brillo: rgba(244, 220, 170, 0.5); }
+[data-zona='relicario'] { --zona-luz: rgba(160, 220, 230, 0.18); }
+:is([data-zona='oraculo'], [data-zona='eventos']) { --zona-luz: rgba(200, 225, 240, 0.2); --zona-brillo: rgba(210, 232, 245, 0.65); }
+[data-zona='cementerio'] { --zona-luz: rgba(127, 214, 208, 0.2); }
+[data-zona='criptas'], [data-zona='entrar'] { --zona-luz: rgba(194, 37, 58, 0.14); }
+
+@media (max-width: 720px) {
+  .escena-zona { height: clamp(480px, 78vh, 680px); padding-bottom: 56px; margin-top: -20px; }
+  .escena-zona-titulo .tategaki { font-size: var(--t-30); }
+  .escena-zona-titulo::before { inset: -40px -30px -30px -30px; background: linear-gradient(to bottom, rgba(4, 6, 7, 0.85) 55%, transparent); }
+  .escena-zona .escena-pista { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .escena-zona-titulo h1 { animation: none; } }

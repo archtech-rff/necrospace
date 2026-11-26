@@ -1,0 +1,53 @@
+/* NecroSpace · Susurros: un cielo negro donde las frases flotan como recortes de
+   papel. La que agarras se vuelve una nota de papel hueso con su firma. */
+
+.cielo {
+  position: relative; overflow: hidden; height: min(72vh, 680px); min-height: 420px; margin: 0 0 26px;
+  border: 1px solid var(--hueso); box-shadow: 8px 8px 0 #000; touch-action: pan-y;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(232, 226, 210, 0.08), transparent 70%),
+    radial-gradient(circle, rgba(232, 226, 210, 0.07) 1px, transparent 1.4px) 0 0 / 9px 9px,
+    #050506;
+}
+.susurros { list-style: none; margin: 0; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.susurro { color: var(--texto); }
+.susurro-texto { font-family: 'IM Fell English', var(--texto-fuente); font-style: italic; font-size: 1.15rem; }
+.susurro-firma { display: block; font-size: var(--t-14); color: var(--texto-tenue); }
+
+/* con JavaScript: flotan */
+.cielo.flotando .susurros { position: absolute; inset: 0; padding: 0; display: block; }
+.cielo.flotando .susurro {
+  position: absolute; left: 0; top: 0; max-width: min(300px, 70vw); padding: 4px 8px;
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; will-change: transform;
+  opacity: var(--tinta, 0.8);
+}
+.cielo.flotando .susurro-texto { display: block; font-size: var(--tam, 1.1rem); line-height: 1.2; text-shadow: 0 0 12px rgba(0, 0, 0, 0.9); rotate: var(--giro, 0deg); transition: color 0.2s ease; }
+.cielo.flotando .susurro-firma, .cielo.flotando .susurro-borrar { display: none; }
+.cielo.flotando .susurro:hover .susurro-texto { color: #fff; }
+.cielo.flotando .susurro:focus-visible { outline: 1px dashed var(--hueso); outline-offset: 4px; }
+.cielo.con-lectura .susurro:not(.leyendo):not(.agarrado) { opacity: 0.25; }
+
+/* agarrada o leyéndose: una nota de papel */
+.cielo.flotando .susurro.agarrado, .cielo.flotando .susurro.leyendo {
+  z-index: 5; opacity: 1; max-width: min(360px, 82vw); padding: 14px 16px 12px; cursor: grabbing;
+  color: var(--tinta); background: #e8e2d2 url('../../assets/grano.png') 0 0 / 220px 220px; background-blend-mode: multiply;
+  border: 1px solid #000; box-shadow: 7px 7px 0 #000;
+}
+.cielo.flotando .susurro.leyendo { cursor: grab; }
+.cielo.flotando .susurro.agarrado .susurro-texto, .cielo.flotando .susurro.leyendo .susurro-texto { color: var(--tinta); text-shadow: none; rotate: 0deg; font-size: 1.35rem; }
+.cielo.flotando .susurro.leyendo .susurro-firma, .cielo.flotando .susurro.agarrado .susurro-firma { display: block; margin-top: 8px; color: #4b4845; }
+.cielo.flotando .susurro.leyendo .susurro-firma a { color: #1d4a4f; }
+.cielo.flotando .susurro.leyendo .susurro-borrar { display: block; margin-top: 4px; }
+.cielo.flotando .susurro.leyendo .susurro-borrar .enlace { color: #8a1626; }
+
+.cielo-vacio { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-style: italic; }
+.cielo-pista { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; font-size: var(--t-14); font-style: italic; color: var(--texto-tenue); pointer-events: none; white-space: nowrap; }
+.cielo:not(.flotando) .cielo-pista { display: none; }
+
+.susurrar { margin-bottom: 40px; }
+.susurrar-form { display: flex; gap: 10px; }
+.susurrar-form input { flex: 1; min-width: 0; font-size: var(--t-18); }
+@media (max-width: 640px) {
+  .cielo { height: 64vh; min-height: 360px; }
+  .susurrar-form { flex-direction: column; }
+}

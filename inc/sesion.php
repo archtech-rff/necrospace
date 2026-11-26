@@ -1,0 +1,144 @@
+<?php
+// Sesión: quién está dentro. PHP guarda el token de Supabase en la sesión del servidor;
+// al navegador solo le llega una cookie que no se puede leer desde JavaScript.
+require_once __DIR__ . '/supabase.php';
+
+session_name('necropolis');
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+]);
+session_start();
+
+// El token vigente, o null si no hay sesión. Si está por vencer, pide uno nuevo.
+function sesion_token(): ?string
+{
+    $s = $_SESSION['sb'] ?? null;
+    if (!$s) return null;
+    if ($s['vence'] - 60 < time()) {
+        try {
+            sesion_guardar(sb_auth('token?grant_type=refresh_token', ['refresh_token' => $s['refresco']]));
+        } catch (ErrorSupabase) {
+            unset($_SESSION['sb']);
+            return null;
+        }
+    }
+    return $_SESSION['sb']['token'];
+}
+
+// Guarda lo que devuelve Supabase al entrar o registrarse.
+function sesion_guardar(array $datos): void
+{
+    $_SESSION['sb'] = [
+        'token' => $datos['access_token'],
+        'refresco' => $datos['refresh_token'],
+        'vence' => time() + (int) ($datos['expires_in'] ?? 3600),
+    ];
+}
+
+function sesion_cerrar(): void
+{
+    if ($token = $_SESSION['sb']['token'] ?? null) {
+        try { sb_pedir('POST', '/auth/v1/logout', null, [], $token); } catch (ErrorSupabase) {}
+    }
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
+
+// Mi resumen (id, username, rol, obolos, nombre_visible, es_vendedor, tienda...) o null.
+function yo(bool $forzar = false): ?array
+{
+    static $yo = false;
+    if ($yo !== false && !$forzar) return $yo;
+    $yo = null;
+    if (sb_configurado() && sesion_token()) {
+        try {
+            $yo = sb_rpc('mi_resumen') ?: null;
+            if (!$yo) unset($_SESSION['sb']);                          // la cuenta ya no existe
+        } catch (ErrorSupabase $error) {
+            if ($error->getCode() === 401) unset($_SESSION['sb']);     // el token ya no sirve: sesión cerrada
+            // cualquier otro fallo (la base no contesta) no cierra la sesión
+        }
+    }
+    return $yo;
+}
+
+// Para páginas que piden cuenta: si no hay sesión, manda a entrar y regresa aquí después.
+function exigir_sesion(): array
+{
+    $yo = yo();
+    if (!$yo) {
+        $aqui = basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']);
+        redirigir('entrar.php?volver=' . rawurlencode($aqui) . '#entrar');
+    }
+    return $yo;
+}
+
+function redirigir(string $a): never
+{
+    header('Location: ' . $a, true, 303);
+    exit;
+}
+
+// A dónde volver: solo páginas de este mismo sitio.
+function destino_seguro(?string $volver, string $porDefecto): string
+{
+    return preg_match('/^[a-z0-9-]+\.php(\?[\w=&%.~-]*)?$/iD', (string) $volver) ? $volver : $porDefecto;
+}
+
+// ── Avisos que sobreviven a una redirección ─────────────────────────────────
+// tipo: 'exito' | 'error' | 'info'
+function aviso(string $texto, string $tipo = 'info'): void
+{
+    $_SESSION['avisos'][] = [$texto, $tipo];
+}
+
+function avisos_pendientes(): array
+{
+    $avisos = $_SESSION['avisos'] ?? [];
+    unset($_SESSION['avisos']);
+    return $avisos;
+}
+
+// ── Formularios ─────────────────────────────────────────────────────────────
+// Cada formulario lleva un sello secreto: así otra página no puede mandar formularios a tu nombre.
+function sello(): string
+{
+    return $_SESSION['sello'] ??= bin2hex(random_bytes(24));
+}
+
+function campo_sello(): string
+{
+    return '<input type="hidden" name="sello" value="' . sello() . '">';
+}
+
+// ¿Llegó un formulario válido? Si el sello no coincide, se ignora y se avisa.
+function es_post(): bool
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') return false;
+    if (!hash_equals(sello(), (string) ($_POST['sello'] ?? ''))) {
+        aviso('El formulario caducó. Vuelve a intentarlo.', 'error');
+        return false;
+    }
+    return true;
+}
+
+// Texto de un campo del formulario, sin espacios a los lados.
+function campo(string $nombre): string
+{
+    return trim((string) ($_POST[$nombre] ?? ''));
+}
+
+// Corre una acción de formulario: si falla, guarda el aviso de error. Devuelve si salió bien.
+function intentar(callable $accion, ?string $exito = null): bool
+{
+    try {
+        $accion();
+        if ($exito) aviso($exito, 'exito');
+        return true;
+    } catch (ErrorSupabase $error) {
+        aviso($error->getMessage(), 'error');
+        return false;
+    }
+}

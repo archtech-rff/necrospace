@@ -1,0 +1,101 @@
+/* Portada: título de flyer, siete puertas, velas y vecinos. */
+/* ── Escena 3D ──────────────────────────────────────────────────────────── */
+.escena {
+  position: relative;
+  /* se sale del ancho de la página para ir de orilla a orilla */
+  width: 100vw; margin: -28px 0 28px calc(50% - 50vw);
+  padding: 40px max(20px, calc(50vw - 590px)) 28px;
+}
+#cementerio { display: none; }
+.escena-titulo { position: relative; display: flex; align-items: flex-start; gap: 18px; max-width: 680px; }
+.escena-texto { display: flex; flex-direction: column; gap: 10px; }
+.escena-titulo .jp { font-size: var(--t-22); }
+.escena-titulo h1 {
+  font-size: clamp(3.6rem, 12vw, 9rem); line-height: 0.95;
+  text-shadow: 4px 4px 0 #000, 0 0 44px rgba(127, 214, 208, 0.6), 0 14px 34px rgba(0, 0, 0, 0.9);
+}
+.escena-titulo p { font-size: var(--t-22); line-height: 1.4; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95); }
+#acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.escena-pista { display: none; }
+
+/* Cuando el 3D arrancó */
+.con-escena .escena { height: clamp(520px, 88vh, 860px); padding-top: 28px; overflow: hidden; }
+.con-escena #cementerio { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.con-escena .escena::after {
+  /* la escena se funde con la página */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--fondo));
+}
+.con-escena .escena-titulo { pointer-events: none; z-index: 1; }
+/* penumbra detrás del título para que siempre se lea sobre la escena */
+.con-escena .escena-titulo::before {
+  content: ''; position: absolute; inset: -60px -90px -50px -120px; z-index: -1;
+  background: radial-gradient(closest-side, rgba(4, 6, 7, 0.86), rgba(4, 6, 7, 0.55) 60%, transparent);
+}
+.con-escena .escena-titulo a { pointer-events: auto; }
+.con-escena .escena-titulo h1 { font-size: clamp(3.4rem, 9vw, 7.4rem); }
+.con-escena .escena-titulo p { font-size: var(--t-18); max-width: 34ch; }
+.con-escena .escena-pista {
+  display: block; position: absolute; left: 0; right: 0; bottom: 34px; z-index: 1;
+  text-align: center; font-size: var(--t-16); color: var(--texto); text-shadow: 0 1px 8px rgba(0, 0, 0, 1);
+  pointer-events: none;
+}
+/* con 3D, las puertas quedan como lista de enlaces (para teclado y lectores) */
+.con-escena .puertas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; padding: 0; }
+.con-escena .puerta {
+  min-height: 44px; padding: 8px 4px; flex-direction: row; align-items: center;
+  background: none; border: 0; border-radius: 0; box-shadow: none; transform: none;
+}
+.con-escena .puerta .jp, .con-escena .puerta-texto { display: none; }
+.con-escena .puerta-nombre { font-size: var(--t-22); }
+.con-escena .puertas::after { display: none; }
+
+@media (max-width: 720px) {
+  .escena { margin-top: -20px; }
+  .con-escena .escena { height: clamp(560px, 86vh, 760px); }
+  .tategaki { font-size: var(--t-30); }
+  .con-escena .escena-titulo::before { inset: -40px -30px -30px -30px; background: linear-gradient(to bottom, rgba(4, 6, 7, 0.9) 70%, transparent); }
+}
+
+.puertas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; padding: 4px; }
+.puerta {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  min-height: 210px; padding: 30px 16px 20px;
+  text-align: center; text-decoration: none; color: var(--texto);
+  background: var(--superficie);
+  border: 3px double var(--borde);
+  border-radius: 120px 120px 0 0;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.puerta:hover, .puerta:focus-visible {
+  transform: translateY(-3px);
+  color: var(--texto);
+  /* acercar una vela: la puerta se aclara */
+  background: color-mix(in srgb, var(--superficie), var(--llama) 9%);
+  border-color: color-mix(in srgb, var(--borde), var(--llama) 55%);
+}
+.puerta-nombre { font-family: var(--fraktur); font-weight: 400; font-size: var(--t-30); line-height: 1.05; }
+.puerta-texto { font-size: var(--t-16); line-height: 1.45; color: var(--texto-tenue); }
+
+.portada-seccion { margin-top: 40px; }
+
+#velas { display: flex; flex-wrap: wrap; gap: 28px; padding: 12px 8px 8px; }
+.confesion { flex: 1 1 200px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.confesion blockquote { margin: 0; font-style: italic; max-width: 30ch; overflow-wrap: anywhere; }
+
+#criptas { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 20px 14px; }
+.vecino { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; text-decoration: none; }
+.vecino-nombre { color: var(--texto); }
+.vecino-epitafio { font-size: var(--t-14); font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Páginas de zona aún en obra */
+.zona-cabeza { display: flex; flex-direction: column; gap: 4px; padding: 20px 0 24px; }
+.zona-obra { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; }
+.zona-obra ul { margin: 0; padding-left: 1.2em; }
+.zona-obra > div { flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Entrar */
+.entrar { max-width: 520px; margin: 24px auto 0; }
+.entrar .marco-cuerpo { gap: 16px; }
+
+.zona-cabeza { position: relative; }

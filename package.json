@@ -1,0 +1,12 @@
+{
+  "name": "necropolis",
+  "private": true,
+  "type": "module",
+  "description": "Pruebas de JavaScript de NecroSpace. El sitio no necesita Node: esto solo corre las pruebas.",
+  "scripts": {
+    "test": "node --test \"tests/js/*.test.mjs\""
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}

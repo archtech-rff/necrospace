@@ -1,0 +1,108 @@
+/* NecroSpace · luz y sombra.
+   Regla madre: la luz siempre sale de una llama. js/luz.js escribe las variables
+   --sx --sy --s-blur --luz-cerca (por elemento) y --tx --ty (temblor global). */
+
+/* ── Ambiente: viñeta y terciopelo ──────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 0%, transparent 35%, rgba(0, 0, 0, 0.75) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 0.9  0 0 0 0 1  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23r)'/%3E%3C/svg%3E");
+}
+
+/* ── Volumen del marco ──────────────────────────────────────────────────── */
+.marco {
+  box-shadow:
+    var(--sombra-media),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -22px 34px -22px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Sombras proyectadas: apuntan en contra de la llama más cercana ─────── */
+[data-sombra] {
+  box-shadow:
+    calc(var(--sx, 0px) + var(--tx, 0px)) calc(var(--sy, 10px) + var(--ty, 0px)) var(--s-blur, 24px) var(--sombra-color),
+    0 1px 2px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -22px 34px -22px rgba(0, 0, 0, 0.55);
+  /* cerca de una llama, el borde toma su color */
+  border-color: color-mix(in srgb, var(--borde), var(--llama) calc(var(--luz-cerca, 0) * 45%));
+}
+blockquote[data-sombra] {
+  box-shadow: none; border: 0;
+  text-shadow: calc(var(--sx, 0px) * 0.5 + var(--tx, 0px)) calc(var(--sy, 4px) * 0.5 + var(--ty, 0px)) 6px rgba(0, 0, 0, 0.9);
+  color: color-mix(in srgb, var(--texto), var(--llama) calc(var(--luz-cerca, 0) * 22%));
+}
+
+/* ── Vela ───────────────────────────────────────────────────────────────── */
+.vela {
+  --alto: 110px;
+  --cera: #E9E1D3;
+  --fuerza: 1;
+  position: relative;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end;
+}
+.mecha { width: 2px; height: 7px; background: #1a1014; }
+.cera {
+  width: 34px; height: var(--alto);
+  /* la cera se ve clara y cálida junto a la llama y se pierde hacia abajo */
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--llama-color, var(--llama)) 55%, #fff) 0, transparent 34%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.38), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.45)),
+    linear-gradient(to bottom, var(--cera), color-mix(in srgb, var(--cera) 45%, #000));
+  border-radius: 3px 3px 1px 1px;
+  box-shadow: 0 10px 14px -4px rgba(0, 0, 0, 0.85);
+}
+
+.llama {
+  position: relative; display: block;
+  width: 14px; height: 26px;
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  background: radial-gradient(ellipse at 50% 76%, #FFF7E0 0 16%, var(--llama-color, var(--llama)) 46%, #C9641E 82%, transparent 100%);
+  filter: drop-shadow(0 0 7px var(--llama-color, var(--llama)));
+  transform-origin: 50% 100%;
+  animation: parpadeo var(--dur, 3s) var(--ret, 0s) infinite ease-in-out;
+}
+/* halo: el resplandor alrededor de la llama */
+.llama::after {
+  content: '';
+  position: absolute; left: 50%; top: 45%;
+  width: calc(240px * var(--fuerza, 1)); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--llama-color, var(--llama)) 34%, transparent) 0, color-mix(in srgb, var(--llama-color, var(--llama)) 10%, transparent) 38%, transparent 68%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: respira var(--dur, 3s) var(--ret, 0s) infinite ease-in-out;
+}
+@keyframes parpadeo {
+  0%, 100% { transform: scale(1, 1) rotate(-1.5deg); }
+  22% { transform: scale(0.93, 1.07) rotate(2.2deg); }
+  48% { transform: scale(1.05, 0.95) rotate(-2.6deg); }
+  71% { transform: scale(0.97, 1.09) rotate(1.2deg); }
+}
+@keyframes respira {
+  0%, 100% { opacity: 0.9; }
+  30% { opacity: 1; }
+  55% { opacity: 0.72; }
+  80% { opacity: 0.95; }
+}
+
+/* vela pequeña del logotipo */
+.vela-mini { --alto: 14px; --fuerza: 0.5; }
+.vela-mini .llama { width: 8px; height: 14px; }
+.vela-mini .cera { width: 10px; }
+
+/* ── El cerillo: el puntero lleva su propia luz ─────────────────────────── */
+[data-cerillo] { position: relative; }
+[data-cerillo]::after {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(280px circle at var(--px, -999px) var(--py, -999px), rgba(200, 235, 232, 0.14), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+/* ── Sin movimiento: todo sigue iluminado, pero quieto ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .llama, .llama::after { animation: none; }
+}

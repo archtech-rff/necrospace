@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><filter id="g" x="-15%" y="-15%" width="130%" height="130%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="31" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" seed="38" result="m"/>
+<feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -11 6.60" result="h"/>
+<feComposite in="d" in2="h" operator="in"/>
+</filter>
+<g filter="url(#g)"><path d="M100 170 C40 120 20 90 30 60 C40 30 80 28 100 58 C120 28 160 30 170 60 C180 90 160 120 100 170Z" fill="none" stroke="#ECEFED" stroke-width="10"/>
+<path d="M20 100 C60 70 140 130 180 96 M24 110 C70 84 130 140 176 104" fill="none" stroke="#ECEFED" stroke-width="4"/>
+<g stroke="#ECEFED" stroke-width="3"><path d="M30 96 l-4 10"/><path d="M45 104 l4 -10"/><path d="M60 96 l-4 10"/><path d="M75 104 l4 -10"/><path d="M90 96 l-4 10"/><path d="M105 104 l4 -10"/><path d="M120 96 l-4 10"/><path d="M135 104 l4 -10"/><path d="M150 96 l-4 10"/><path d="M165 104 l4 -10"/><path d="M180 96 l-4 10"/></g></g></svg>

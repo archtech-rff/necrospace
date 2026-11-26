@@ -1,0 +1,131 @@
+/* NecroSpace · zonas: Hechicería, Capilla, Grimorio, Mercado negro, Relicario y Oráculo. */
+
+/* ── Pestañas de lista (capítulos, categorías, orden) ───────────────────── */
+.capitulos, .orden { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 20px; padding: 0; }
+.capitulos a, .orden a {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 44px; justify-content: center; padding: 6px 18px;
+  font-family: var(--gotica); font-size: var(--t-22); line-height: 1.1;
+  color: var(--texto); text-decoration: none;
+  background: var(--superficie); border: 1px solid var(--borde);
+}
+.capitulos a .jp { font-size: var(--t-14); letter-spacing: 0.2em; }
+.capitulos a:hover, .orden a:hover { border-color: var(--acento-vivo); }
+.capitulos a[aria-current], .orden a[aria-current] { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+.capitulos a[aria-current] .jp { color: var(--sobre-acento); }
+
+/* ── Hechicería (música) ─────────────────────────────────────────────────────────── */
+.buscador .fila input { flex: 1 1 220px; }
+.canciones { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.canciones legend { padding: 0 0 6px; color: var(--texto-tenue); }
+.cancion-opcion {
+  display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--borde) 35%, transparent); color: var(--texto);
+}
+.cancion-opcion:has(input:checked) { border-color: var(--acento-vivo); background: color-mix(in srgb, var(--superficie), var(--acento-vivo) 9%); }
+.cancion-opcion img { width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--borde); }
+.cancion-opcion > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+
+.flores { display: inline-flex; align-items: center; gap: 4px; color: var(--texto); font-size: var(--t-16); }
+.flores img { width: 18px; height: 26px; object-fit: contain; }
+
+/* Una canción sola */
+.tumba { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-top: 16px; }
+.conjuro-grande audio { width: min(100%, 340px); height: 40px; }
+.tumba-lado { flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.tumba-lado .marco { width: 100%; }
+.tumba-lado .contador { display: flex; align-items: center; gap: 8px; }
+.tumba-lado .contador img { width: 34px; height: 50px; object-fit: contain; }
+.visitantes { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ── Capilla ────────────────────────────────────────────────────────────── */
+.altar {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 44px 26px; align-items: end;
+  margin-top: 32px; padding: 40px 20px 30px;
+  background:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--llama) 9%, transparent), transparent 65%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 40%);
+  border: 3px double var(--borde); border-radius: 50% 50% 0 0 / 70px 70px 0 0;
+}
+.altar .confesion { justify-content: flex-end; }
+.altar .confesion figcaption { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.confesion-mia blockquote { color: var(--acento-vivo); }
+
+/* ── Grimorio ───────────────────────────────────────────────────────────── */
+.hilos { list-style: none; margin: 0; padding: 0; }
+.hilo-fila { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--borde) 35%, transparent); }
+.hilo-datos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.hilo-titulo { font-family: var(--gotica); font-size: var(--t-22); line-height: 1.15; color: var(--texto); text-decoration: none; }
+.hilo-titulo:hover { color: var(--acento-vivo); }
+.hilo-cuenta { display: flex; flex-direction: column; align-items: center; font-family: var(--pixel); font-size: var(--t-30); line-height: 1; color: var(--acento-vivo); }
+.hilo-cuenta .tenue { font-family: var(--texto-fuente); font-size: var(--t-14); }
+.hilo .marco-titulo { font-size: var(--t-30); text-shadow: none; overflow-wrap: anywhere; }
+.pagina { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, var(--borde) 35%, transparent); }
+.pagina-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; overflow-wrap: anywhere; }
+.moderar { padding-top: 12px; }
+
+/* ── Relicario ──────────────────────────────────────────────────────────── */
+.bolsa { max-width: 420px; }
+.bolsa .contador { font-size: var(--t-68); }
+.reliquias { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+.reliquia {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--borde) 45%, transparent);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.03), transparent 50%);
+}
+.reliquia-puesta { border: 3px double var(--acento-vivo); }
+.reliquia h3 { font-family: var(--fraktur); font-weight: 400; font-size: var(--t-30); }
+.reliquia-precio { font-family: var(--pixel); font-size: var(--t-22); line-height: 1; color: var(--acento-vivo); margin-top: auto; }
+.reliquia .vela { align-self: center; margin-top: 30px; }
+.muestra { display: flex; width: 100%; height: 44px; border: 1px solid var(--borde); }
+.muestra i { flex: 1; }
+.sello { font-size: var(--t-44); line-height: 1; color: var(--borde); text-shadow: 2px 2px 0 #000; }
+
+/* ── Oráculo ────────────────────────────────────────────────────────────── */
+.oraculo { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.luna-hoy { flex: 1 1 340px; }
+.luna-hoy .marco-cuerpo { align-items: center; text-align: center; }
+.luna { width: min(72vw, 280px); height: auto; overflow: visible; filter: drop-shadow(0 0 26px rgba(127, 214, 208, 0.28)); }
+.luna-nombre { font-family: var(--fraktur); font-size: var(--t-44); line-height: 1; text-shadow: 2px 2px 0 #000; }
+.luna-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin: 8px 0; width: 100%; }
+.luna-datos div { display: flex; flex-direction: column; }
+.luna-datos dt { color: var(--texto-tenue); font-size: var(--t-14); }
+.luna-datos dd { margin: 0; font-family: var(--gotica); font-size: var(--t-22); }
+.oraculo-lado { flex: 1 1 320px; display: flex; flex-direction: column; gap: 28px; }
+.presagio .epitafio { font-style: italic; font-size: var(--t-30); line-height: 1.25; }
+
+/* ── Mercado negro ──────────────────────────────────────────────────────── */
+.puestos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 20px 14px; }
+.productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px; }
+.producto {
+  position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 14px;
+  background: var(--superficie); border: 1px solid var(--borde);
+  color: var(--texto); text-decoration: none; overflow-wrap: anywhere;
+  transition: transform 0.15s ease;
+}
+.producto:hover { color: var(--texto); border-color: var(--acento-vivo); }
+.producto img { width: 100%; aspect-ratio: 1; height: auto; object-fit: cover; background: #000; border: 1px solid color-mix(in srgb, var(--borde) 45%, transparent); }
+.producto-nombre { font-family: var(--gotica); font-size: var(--t-22); line-height: 1.15; margin-top: 6px; }
+.producto-precio { font-size: var(--t-22); line-height: 1.1; color: var(--acento-vivo); }
+.dinero { font-family: var(--texto-fuente); font-size: var(--t-30); }
+.agotado { position: absolute; top: 18px; left: 18px; padding: 2px 10px; background: var(--fondo); border: 1px solid var(--borde); font-size: var(--t-14); }
+.ficha { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-top: 16px; }
+.ficha-imagen { flex: 1 1 300px; max-width: 480px; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #000; border: 3px double var(--borde); }
+.ficha .marco { flex: 1 1 320px; }
+.ficha .marco-titulo { font-size: var(--t-30); overflow-wrap: anywhere; }
+.producto-editar { border-bottom: 1px solid color-mix(in srgb, var(--borde) 35%, transparent); padding: 8px 0; }
+.producto-editar summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; }
+.producto-editar summary img { width: 48px; height: 48px; object-fit: cover; border: 1px solid var(--borde); }
+.producto-editar[open] summary { margin-bottom: 12px; }
+.pedido { padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--borde) 35%, transparent); display: flex; flex-direction: column; gap: 6px; }
+.pedido ul { margin: 0; padding-left: 1.2em; }
+
+@media (max-width: 720px) {
+  .conjuro-grande { padding: 36px 16px 24px; }
+  .conjuro-grande .conjuro-portada { width: 150px; height: 150px; }
+  .conjuro-grande .conjuro-titulo { font-size: var(--t-30); }
+  .productos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .altar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 12px; padding: 34px 8px 24px; }
+  .capitulos a, .orden a { padding: 6px 12px; font-size: var(--t-18); }
+  .presagio .epitafio { font-size: var(--t-22); }
+}

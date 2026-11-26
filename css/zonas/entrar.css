@@ -1,0 +1,49 @@
+/* NecroSpace · Entrar: la puerta de la ciudad. Un arco de piedra y, dentro,
+   el libro de registro donde se firma con tinta. */
+
+.entrar {
+  position: relative; max-width: 560px; margin: 70px auto 0; padding: 120px 34px 34px;
+  border: 0; border-radius: 280px 280px 4px 4px;
+  background:
+    radial-gradient(ellipse 60% 30% at 50% 0%, rgba(127, 214, 208, 0.12), transparent 70%),
+    url('../../assets/texturas/piedra.webp'), url('../../assets/texturas/piedra.webp') 80px 40px,
+    linear-gradient(170deg, #343C3B, #171C1C 60%, #0D1111);
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 0 12px #1C2221, inset 0 0 0 13px #4C5553, inset 0 30px 60px -20px #000, 0 40px 70px -20px #000;
+  animation: puerta-abre 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes puerta-abre { from { clip-path: inset(0 50% 0 50% round 280px 280px 4px 4px); } to { clip-path: inset(0 0 0 0 round 280px 280px 4px 4px); } }
+/* clave del arco: una cruz y el nombre en japonés */
+.entrar::before {
+  content: '✠  死者の都  ✠'; position: absolute; left: 50%; top: 46px; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--japones); font-size: var(--t-18); letter-spacing: 0.3em; color: #9AA5A2;
+  text-shadow: -1px -1px 0 #000, 1px 1px 0 rgba(255, 255, 255, 0.15);
+}
+.entrar .pestanas { border-bottom: 0; gap: 6px; }
+.entrar .pestanas button { font-size: 1.5rem; border: 1px solid #4C5553; background: rgba(0, 0, 0, 0.35); color: #B6C0BD; }
+.entrar .pestanas button[aria-selected='true'] { background: url('../../assets/texturas/papel.webp'), #D6CFBA; color: #1A1613; border-color: #1A1613; }
+
+/* el registro: una hoja de pergamino */
+.entrar .marco-cuerpo {
+  --texto: #1A1613; --texto-tenue: #5A5143; --enlace: #1D4A4F; --acento: #1A1613; --sobre-acento: #D6CFBA; --acento-vivo: #8A1626;
+  margin-top: -1px; padding: 24px 26px 28px; color: #1A1613;
+  font-family: 'IM Fell English', var(--texto-fuente);
+  background:
+    radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(74, 56, 30, 0.38) 100%),
+    url('../../assets/texturas/papel.webp'), #D6CFBA;
+  box-shadow: 0 10px 20px -8px #000, inset 0 0 30px rgba(74, 56, 30, 0.25);
+}
+.entrar label { font-style: italic; color: #5A5143; }
+.entrar input[type='text'], .entrar input[type='email'], .entrar input[type='password'] {
+  font-family: 'IM Fell English', var(--texto-fuente); font-size: 1.2rem; color: #1A1613;
+  background: transparent; border: 0; border-bottom: 1px solid #5A5143; box-shadow: none; padding: 6px 2px; caret-color: #8A1626;
+}
+.entrar input:focus { border-bottom-color: #8A1626; box-shadow: 0 1px 0 #8A1626; }
+.entrar .boton { font-family: var(--fraktur); font-size: 1.35rem; background: #1A1613; color: #D6CFBA; border-color: #000; }
+.entrar .boton:hover { background: #8A1626; color: #F1EAD8; }
+.entrar .tenue { color: #5A5143; font-style: italic; }
+.entrar .pista { color: #5A5143; }
+
+@media (max-width: 720px) {
+  .entrar { padding: 100px 14px 20px; border-radius: 200px 200px 4px 4px; }
+  .entrar::before { top: 40px; font-size: var(--t-14); }
+}

@@ -1,0 +1,11 @@
+# Datos de conexión: cada quien tiene el suyo (copia inc/config.ejemplo.php)
+inc/config.php
+
+# Dependencias de las pruebas de JS (se instalan con npm install)
+node_modules/
+
+# Basura del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

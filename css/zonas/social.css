@@ -1,0 +1,223 @@
+/* NecroSpace · lo social: el Aquelarre (feed), los mensajes, las notificaciones
+   y el bazar de fans. Mismo idioma de siempre (papel negro, plata, turquesa),
+   pero ordenado y tranquilo: aquí lo importante es la gente. */
+
+.retrato-mini { width: 26px; height: 26px; font-size: 0.9rem; vertical-align: middle; }
+
+/* ── Aquelarre ─────────────────────────────────────────────────────── */
+.aquelarre { display: grid; grid-template-columns: minmax(0, 680px) minmax(240px, 320px); gap: 32px; justify-content: center; align-items: start; }
+.feed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.feed .capitulos { margin: 6px 0 4px; }
+.componer {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px;
+  background: linear-gradient(170deg, #12161a, #0b0e10); border: 1px solid rgba(185, 194, 191, 0.3); box-shadow: var(--sombra-media);
+}
+.componer-fuera { display: flex; align-items: center; gap: 12px; }
+.componer textarea { width: 100%; resize: vertical; min-height: 64px; }
+.componer-pie { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.componer-pie .pista { margin: 0 0 0 auto; }
+.adjuntar { position: relative; cursor: pointer; font-size: var(--t-14); color: var(--enlace); text-decoration: underline; text-underline-offset: 3px; }
+.adjuntar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.entrada {
+  position: relative; padding: 14px 16px; background: linear-gradient(170deg, #121518, #0a0c0e);
+  border: 1px solid rgba(185, 194, 191, 0.22); box-shadow: var(--sombra-baja);
+}
+.entrada::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--acento-vivo), transparent); opacity: 0.6; }
+.entrada-cabeza { display: flex; align-items: center; gap: 10px; }
+.entrada-cabeza p { margin: 0; line-height: 1.25; }
+.entrada-cuando { font-size: var(--t-14); }
+.entrada-texto { margin: 10px 0 0; font-size: var(--t-18); line-height: 1.5; overflow-wrap: anywhere; }
+.entrada-imagen { display: block; width: 100%; max-height: 520px; object-fit: cover; margin-top: 10px; border: 1px solid rgba(185, 194, 191, 0.3); }
+.entrada-pie { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.flor-boton {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font: inherit; color: var(--texto); cursor: pointer;
+  background: transparent; border: 1px solid rgba(185, 194, 191, 0.35); border-radius: 20px;
+}
+.flor-boton img { filter: grayscale(1) brightness(1.4); transition: filter 0.2s ease, transform 0.2s ease; }
+.flor-boton[aria-pressed='true'] { border-color: rgba(194, 37, 58, 0.7); }
+.flor-boton[aria-pressed='true'] img, .flor-boton:hover img { filter: none; }
+.respuestas { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(185, 194, 191, 0.2); display: grid; gap: 6px; }
+.respuesta { margin: 0; font-size: var(--t-16); line-height: 1.4; }
+.responder { display: flex; gap: 8px; }
+.responder input { flex: 1; min-width: 0; }
+
+.entrada-mini { padding: 10px 14px; }
+.entrada-mini .entrada-cabeza p { font-size: var(--t-16); }
+.entrada-tarjeta { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 8px; color: var(--texto); text-decoration: none; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(185, 194, 191, 0.15); }
+.entrada-tarjeta:hover { border-color: var(--acento-vivo); color: var(--texto); }
+.entrada-tarjeta img { width: 56px; height: 56px; object-fit: cover; flex: none; }
+.entrada-tarjeta > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.entrada-icono { flex: none; width: 56px; height: 56px; display: grid; place-items: center; font-family: var(--japones); font-weight: 800; color: #b9a8ff; border: 1px solid rgba(185, 168, 255, 0.5); writing-mode: vertical-rl; }
+.feed-compacto { gap: 10px; display: grid; }
+.entrada-discos { display: flex; gap: 10px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; }
+.entrada-discos a { flex: none; width: 84px; display: flex; flex-direction: column; gap: 4px; color: var(--texto); text-decoration: none; font-size: 0.8rem; line-height: 1.2; }
+.entrada-discos img { width: 84px; height: 84px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 2px #0b1213, 0 0 0 3px rgba(185, 194, 191, 0.4); transition: transform 0.4s ease; }
+.entrada-discos a:hover img { transform: rotate(40deg); }
+.entrada-discos span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.aquelarre-lado { position: sticky; top: 84px; display: grid; gap: 18px; }
+.lado-caja { padding: 14px 16px; border: 1px solid rgba(185, 194, 191, 0.25); background: rgba(10, 12, 14, 0.75); }
+.lado-caja h2 { margin: 0 0 10px; font-family: var(--fraktur); font-weight: 400; font-size: 1.6rem; }
+.mini-evento, .mini-alma { display: flex; align-items: center; gap: 10px; padding: 6px 0; color: var(--texto); text-decoration: none; }
+.mini-evento > span:last-child, .mini-alma > span { display: flex; flex-direction: column; min-width: 0; }
+.mini-evento:hover strong, .mini-alma:hover strong { color: var(--acento-vivo); }
+.mini-fecha { flex: none; width: 46px; display: flex; flex-direction: column; align-items: center; font-family: 'Grenze Gotisch', serif; font-weight: 800; font-size: 1.6rem; line-height: 1; border: 1px solid rgba(185, 194, 191, 0.4); padding: 4px 0; }
+.mini-fecha small { font-family: var(--japones); font-size: 0.7rem; letter-spacing: 0.15em; color: #9ff3ee; }
+.enlace-mas { display: inline-block; margin-top: 8px; font-size: var(--t-14); }
+
+/* ── Mensajes ──────────────────────────────────────────────────────── */
+.buzon {
+  display: grid; grid-template-columns: minmax(240px, 320px) 1fr; height: min(72vh, 760px); min-height: 460px;
+  border: 1px solid rgba(185, 194, 191, 0.3); background: #0a0c0e; box-shadow: var(--sombra-alta);
+}
+.buzon-lista { overflow-y: auto; border-right: 1px solid rgba(185, 194, 191, 0.2); }
+.buzon-lista .estado { margin: 16px; }
+.buzon-item { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 12px 14px; color: var(--texto); text-decoration: none; border-bottom: 1px solid rgba(185, 194, 191, 0.08); }
+.buzon-item:hover { background: rgba(255, 255, 255, 0.03); color: var(--texto); }
+.buzon-item.activo { background: linear-gradient(to right, rgba(127, 214, 208, 0.12), transparent); box-shadow: inset 2px 0 0 var(--acento-vivo); }
+.buzon-item.sin-leer strong { color: var(--acento-vivo); }
+.buzon-texto { display: flex; flex-direction: column; min-width: 0; }
+.buzon-texto .tenue { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-14); }
+.buzon-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 0.75rem; }
+
+.conversacion { display: flex; flex-direction: column; min-height: 0; background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(127, 214, 208, 0.06), transparent 70%); }
+.conversacion-vacia { margin: auto; text-align: center; color: var(--texto-tenue); }
+.conversacion-vacia span { font-size: 3rem; display: block; opacity: 0.4; }
+.conversacion-cabeza { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid rgba(185, 194, 191, 0.2); }
+.conversacion-cabeza p { margin: 0; line-height: 1.2; }
+.volver-buzon { display: none; font-size: 1.4rem; text-decoration: none; }
+.conversacion-anuncio { display: flex; align-items: center; gap: 10px; margin: 10px 16px 0; padding: 6px 10px; border: 1px dashed rgba(185, 194, 191, 0.35); color: var(--texto); text-decoration: none; font-size: var(--t-14); }
+.conversacion-anuncio img { width: 48px; height: 48px; object-fit: cover; }
+.burbujas { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.burbujas-vacio { margin: auto; }
+.burbuja { max-width: min(78%, 520px); align-self: flex-start; padding: 8px 12px; background: #171b1f; border: 1px solid rgba(185, 194, 191, 0.18); border-radius: 2px 14px 14px 14px; }
+.burbuja.mia { align-self: flex-end; background: linear-gradient(160deg, #1d2a2b, #142021); border-color: rgba(127, 214, 208, 0.35); border-radius: 14px 2px 14px 14px; }
+.burbuja p { margin: 0; overflow-wrap: anywhere; }
+.burbuja time { display: block; margin-top: 2px; font-size: 0.72rem; color: var(--texto-tenue); text-align: right; }
+.burbuja.nueva { animation: burbuja-entra 0.35s ease both; }
+@keyframes burbuja-entra { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.escribir { display: flex; gap: 10px; align-items: flex-end; padding: 12px 16px; border-top: 1px solid rgba(185, 194, 191, 0.2); }
+.escribir textarea { flex: 1; resize: none; min-height: 44px; max-height: 180px; }
+
+/* ── Notificaciones ────────────────────────────────────────────────── */
+.notificaciones { display: grid; gap: 6px; max-width: 720px; margin: 0 auto; }
+.notificacion { display: grid; grid-template-columns: auto auto 1fr; gap: 12px; align-items: center; padding: 10px 14px; color: var(--texto); text-decoration: none; border: 1px solid rgba(185, 194, 191, 0.15); background: #0b0d0f; }
+.notificacion:hover { border-color: var(--acento-vivo); color: var(--texto); }
+.notificacion.nueva { background: linear-gradient(to right, rgba(127, 214, 208, 0.1), #0b0d0f 60%); border-color: rgba(127, 214, 208, 0.4); }
+.notificacion-icono { font-size: 1.2rem; color: #b9a8ff; width: 1.4em; text-align: center; font-family: var(--japones); }
+.notificacion-texto { display: flex; flex-direction: column; }
+.notificacion-texto .tenue { font-size: var(--t-14); }
+
+/* ── Bazar ─────────────────────────────────────────────────────────── */
+.capitulos-chicos { margin-top: -8px; }
+.capitulos-chicos a { font-size: var(--t-14); padding: 4px 10px; }
+.bazar-buscar { max-width: 720px; margin: 0 auto; }
+.anuncios { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin: 10px 0 30px; }
+.anuncios-chicos { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin: 0; }
+.anuncio {
+  position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 12px; color: #141014; text-decoration: none;
+  background: #ece9e1; border: 2px solid #141014; box-shadow: 4px 4px 0 #000; transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.anuncio:nth-child(3n + 1) { rotate: -0.6deg; }
+.anuncio:nth-child(3n + 2) { rotate: 0.5deg; }
+.anuncio:hover { box-shadow: 6px 8px 0 #000; color: #141014; }
+.anuncio-foto { position: relative; display: block; }
+.anuncio-foto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; filter: grayscale(0.2) contrast(1.05); border: 1px solid #141014; }
+.anuncio-titulo { font-weight: 500; line-height: 1.25; }
+.anuncio-banda { font-family: var(--fraktur); font-size: 1.15rem; }
+.anuncio-pie { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: var(--t-14); }
+.anuncio .tenue { color: #5a554e; }
+.anuncio-autor { font-size: 0.8rem; }
+.tipo-anuncio { display: inline-block; padding: 1px 8px; font-family: var(--gotica); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.06em; color: #f1eee6; background: #141014; }
+.anuncio-foto .tipo-anuncio { position: absolute; left: 6px; top: 6px; rotate: -4deg; }
+.tipo-cambio { background: #2b3a8a; }
+.tipo-busco { background: #f1eee6; color: #141014; outline: 2px solid #141014; }
+.anuncio .agotado { position: absolute; right: 10px; top: 10px; }
+.bazar-abajo { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+.elegir-tipo { display: flex; gap: 16px; border: 0; padding: 0; margin: 0; }
+.elegir-tipo legend { padding: 0 0 6px; }
+
+.anuncio-solo { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: 32px; margin: 10px 0 30px; align-items: start; }
+.anuncio-solo-foto { position: relative; background: #ece9e1; padding: 10px; border: 2px solid #141014; box-shadow: 6px 6px 0 #000; rotate: -1deg; }
+.anuncio-solo-foto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid #141014; }
+.anuncio-solo-foto .tipo-anuncio { position: absolute; left: 18px; top: 18px; font-size: 1.1rem; rotate: -5deg; }
+.anuncio-solo-titulo { margin: 4px 0; font-family: var(--fraktur); font-weight: 400; font-size: var(--t-44); line-height: 1.05; }
+.anuncio-solo-precio { font-family: var(--pixel); font-size: 2.2rem; color: var(--acento-vivo); margin: 4px 0 12px; }
+.anuncio-solo-desc { margin: 12px 0; line-height: 1.6; }
+.anuncio-autor-caja { display: flex; align-items: center; gap: 12px; margin: 18px 0; padding: 10px; border: 1px solid rgba(185, 194, 191, 0.25); }
+.anuncio-autor-caja p { margin: 0; }
+.agotado-texto { color: var(--error); }
+
+.mercado-intro { font-size: var(--t-18); }
+.mercado-subtitulo { margin-top: 40px; }
+
+/* ── Portada: qué es NecroSpace ────────────────────────────────────── */
+.que-es { margin: 30px 0; }
+.pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: paso; }
+.pasos li { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid rgba(185, 194, 191, 0.3); background: linear-gradient(170deg, #121518, #0a0c0e); }
+.pasos strong { font-family: var(--fraktur); font-weight: 400; font-size: 1.7rem; }
+.pasos span:last-child { color: var(--texto-tenue); line-height: 1.45; }
+.paso-jp { font-family: var(--japones); font-weight: 800; font-size: 1.4rem; color: #9ff3ee; }
+.portada-lives { max-width: 760px; margin: 30px auto; }
+
+@media (max-width: 900px) {
+  .aquelarre { grid-template-columns: minmax(0, 1fr); } .feed, .aquelarre > * { min-width: 0; }
+  .aquelarre-lado { position: static; }
+  .anuncio-solo { grid-template-columns: 1fr; }
+  .pasos { grid-template-columns: 1fr; }
+  .buzon { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .buzon-abierto .buzon-lista { display: none; }
+  .buzon:not(.buzon-abierto) .conversacion { display: none; }
+  .buzon-abierto .conversacion { height: calc(100dvh - 150px); min-height: 420px; }
+  .volver-buzon { display: inline; }
+}
+
+/* Emojis en los mensajes */
+.burbuja .emoji { display: inline-block; width: 64px; height: 64px; object-fit: contain; vertical-align: middle; margin: 2px; }
+.emojis-caja { position: relative; align-self: flex-end; }
+.emojis-caja summary { list-style: none; display: grid; place-items: center; width: 38px; height: 38px; font-size: 1.3rem; color: var(--tinta); background: var(--hueso); border: 1px solid #000; box-shadow: 2px 2px 0 #000; cursor: pointer; }
+.emojis-caja summary::-webkit-details-marker { display: none; }
+.emojis-lista { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; padding: 8px; background: var(--superficie); border: 1px solid var(--hueso); box-shadow: 5px 5px 0 #000; }
+.emoji-boton { padding: 4px; background: rgba(0, 0, 0, 0.35); border: 1px solid transparent; cursor: pointer; }
+.emoji-boton:hover, .emoji-boton:focus-visible { border-color: var(--hueso); }
+.emoji-boton img { width: 52px; height: 52px; object-fit: contain; }
+
+/* ═══ Galería: muro de fotos con chinchetas ═══════════════════════════════ */
+.galeria-subir { margin-bottom: 24px; }
+.galeria-form { display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; align-items: end; }
+.muro-fotos { list-style: none; margin: 0; padding: 14px 0 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px 18px; align-items: start; }
+.foto { margin: 0; transform: rotate(var(--giro, 0deg)); }
+.foto a { position: relative; display: block; padding: 8px 8px 12px; color: #141214; text-decoration: none; background: #efeae0; box-shadow: 6px 7px 0 rgba(0, 0, 0, 0.75); }
+.foto:nth-child(4n+2) a { background: #141214; color: #efeae0; border: 1px solid #efeae0; }
+.foto a:hover, .foto a:focus-visible { outline: 2px solid var(--hueso); outline-offset: 3px; }
+.foto img { display: block; width: 100%; height: auto; border: 1px solid #000; filter: contrast(1.05); }
+.foto-chincheta { position: absolute; top: -7px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #c2253a 45%, #5a0d18); box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.6); z-index: 2; }
+.foto-pie { display: block; margin-top: 6px; font-family: 'IM Fell English', var(--texto-fuente); font-style: italic; font-size: 0.95rem; line-height: 1.25; }
+.foto-meta { display: block; margin-top: 2px; font-size: var(--t-14); opacity: 0.65; }
+@media (max-width: 760px) { .galeria-form { grid-template-columns: 1fr; } .muro-fotos { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; } }
+/* Mensajes: estados de la burbuja que se envía al instante */
+.burbuja.enviando { opacity: 0.6; }
+.burbuja.fallida { border-color: var(--error); cursor: pointer; }
+.burbuja.fallida time { color: var(--error); }
+
+/* ═══ Mensajes en el celular: una ventana fija, como app de chat ═══════════════
+   La bandeja o la conversación ocupan todo el espacio entre la cabecera y la barra
+   de abajo; solo se desplaza la lista de burbujas (js/mensajes.js mide las alturas). */
+@media (max-width: 900px) {
+  body[data-zona='mensajes'] { overflow: hidden; overscroll-behavior: none; }
+  body[data-zona='mensajes'] #pie,
+  body[data-zona='mensajes'] main > .zona-cabeza,
+  body[data-zona='mensajes'] .riel { display: none; }
+  body[data-zona='mensajes'] .buzon {
+    position: fixed; left: 0; right: 0; z-index: 6; margin: 0;
+    top: var(--alto-friso, 84px); bottom: calc(var(--alto-barra, 53px) + env(safe-area-inset-bottom, 0px));
+    height: auto; min-height: 0; border-left: 0; border-right: 0; box-shadow: none;
+  }
+  body[data-zona='mensajes'] .buzon-lista { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  body[data-zona='mensajes'] .buzon-abierto .conversacion { height: 100%; min-height: 0; }
+  body[data-zona='mensajes'] .burbujas { overscroll-behavior: contain; }
+  body[data-zona='mensajes'] .conversacion-cabeza { flex: none; }
+  body[data-zona='mensajes'] .escribir { flex: none; padding: 8px 10px; gap: 8px; }
+  body[data-zona='mensajes'] .conversacion-anuncio { flex: none; }
+}

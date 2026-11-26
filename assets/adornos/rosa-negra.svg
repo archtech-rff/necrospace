@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 240"><filter id="g" x="-15%" y="-15%" width="130%" height="130%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="12" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="4" seed="11" result="m"/>
+<feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 4.4" result="h"/>
+<feComposite in="d" in2="h" operator="in"/></filter><g filter="url(#g)" fill="#ECEFED" stroke="#ECEFED"><path d="M80 92 C40 92 26 60 40 36 C50 18 70 10 80 22 C90 10 112 16 120 34 C134 62 118 92 80 92Z" stroke-width="0"/><path d="M80 30 C66 38 64 56 80 62 C96 56 94 40 82 36 C74 40 76 50 84 50" fill="none" stroke="#000" stroke-width="4"/><path d="M58 52 C60 72 72 82 80 84 M104 50 C102 70 92 80 82 84" fill="none" stroke="#000" stroke-width="3"/><path d="M80 92 C76 140 86 180 78 236" fill="none" stroke-width="6"/><path d="M80 130 l-14 -6 M82 170 l14 -8 M79 205 l-12 -4" fill="none" stroke-width="4"/><path d="M80 150 C100 132 126 136 136 146 C116 154 98 156 80 150Z" stroke-width="0"/></g></svg>

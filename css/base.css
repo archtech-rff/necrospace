@@ -1,0 +1,93 @@
+/* NecroSpace · base: tokens, reset y tipografía.
+   Los colores SOLO se definen aquí; el resto del CSS usa las variables. */
+
+:root {
+  /* Color: del negro al blanco, con azules y verdes fríos. El rojo es solo de las lycoris. */
+  --fondo: #0A0C0D;          /* tinta */
+  --superficie: #131718;     /* carbón */
+  --texto: #ECEFED;          /* papel */
+  --texto-tenue: #9AA6A3;    /* ceniza verdosa */
+  --acento: #ECEFED;         /* barras de título y botones: blanco papel */
+  --sobre-acento: #0A0C0D;   /* texto encima del acento */
+  --acento-vivo: #7FD6D0;    /* turquesa: hover, activo y foco */
+  --borde: #B9C2BF;          /* plata */
+  --enlace: #9ED8DE;         /* azul hielo */
+  --verde: #8FB8A2;          /* verde enfermo */
+  --azul: #6F9FB5;           /* azul acero */
+  --sangre: #C2253A;         /* rojo lycoris: solo flores y detalles mínimos */
+  --llama: #F4E7C0;          /* fuego pálido */
+  --exito: #8FE0C2;
+  --error: #F08A8A;
+
+  /* Sombras negras en capas (corta y nítida + larga y difusa) */
+  --sombra-color: rgba(0, 0, 0, 0.66);
+  --sombra-baja: 0 1px 2px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.4);
+  --sombra-media: 0 2px 3px rgba(0, 0, 0, 0.7), 0 10px 24px rgba(0, 0, 0, 0.55);
+  --sombra-alta: 0 3px 5px rgba(0, 0, 0, 0.75), 0 18px 44px rgba(0, 0, 0, 0.65);
+
+  /* Tipografía */
+  --fraktur: 'UnifrakturMaguntia', 'Grenze Gotisch', serif;   /* letra gótica de verdad: títulos grandes */
+  --gotica: 'Grenze Gotisch', 'Times New Roman', serif;      /* subtítulos */
+  --texto-fuente: 'EB Garamond', Georgia, serif;
+  --pixel: 'Jacquard 24', 'Grenze Gotisch', serif;
+  --japones: 'Shippori Mincho B1', serif;
+
+  /* Escala: 14 · 16 · 18 · 22 · 30 · 44 · 68 */
+  --t-14: 0.875rem;
+  --t-16: 1rem;
+  --t-18: 1.125rem;
+  --t-22: 1.375rem;
+  --t-30: 1.875rem;
+  --t-44: 2.75rem;
+  --t-68: 4.25rem;
+
+  --ancho: 1180px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { color-scheme: dark; scroll-behavior: smooth; overflow-x: clip; }
+body { overflow-x: clip; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--texto-fuente);
+  font-size: var(--t-18);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+main { flex: 1; width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 28px 20px 56px; }
+
+h1, h2, h3 { font-family: var(--gotica); font-weight: 700; line-height: 1.1; margin: 0; }
+h1 { font-family: var(--fraktur); font-size: var(--t-68); font-weight: 400; text-shadow: 3px 3px 0 #000, 0 0 30px rgba(127, 214, 208, 0.35); }
+h2 { font-size: var(--t-30); }
+h3 { font-size: var(--t-22); }
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+
+a { color: var(--enlace); text-underline-offset: 3px; }
+a:hover { color: var(--texto); }
+
+:focus-visible { outline: 2px solid var(--acento-vivo); outline-offset: 3px; }
+
+.tenue { color: var(--texto-tenue); font-size: var(--t-16); }
+.jp { font-family: var(--japones); color: var(--enlace); font-size: var(--t-18); letter-spacing: 0.25em; }
+/* texto japonés en vertical, como en un flyer de visual kei */
+.tategaki { writing-mode: vertical-rl; font-family: var(--japones); font-weight: 800; font-size: var(--t-44); line-height: 1; letter-spacing: 0.18em; color: var(--texto); text-shadow: 2px 2px 0 #000, 0 0 22px rgba(127, 214, 208, 0.55); }
+.contador { font-family: var(--pixel); font-size: var(--t-44); line-height: 1; color: var(--acento-vivo); }
+
+.saltar { position: absolute; left: -9999px; }
+.saltar:focus { left: 12px; top: 12px; z-index: 50; padding: 8px 14px; background: var(--superficie); border: 1px solid var(--borde); }
+
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,97 @@
+/* NecroSpace · Eventos: cada concierto es un boleto de fotocopia con su talón
+   perforado (la fecha) y el cuerpo con la banda, el lugar y quién va. */
+
+.eventos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 32px; align-items: start; margin-top: 12px; }
+.eventos-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+.eventos-titulo { font-family: var(--fraktur); font-weight: 400; font-size: 2.4rem; margin: 0; color: #eef2ff; text-shadow: 0 0 18px rgba(150, 130, 255, 0.45); }
+.eventos-mes { margin: 28px 0 10px; font-family: var(--japones); font-size: var(--t-14); letter-spacing: 0.3em; text-transform: lowercase; color: #9ff3ee; display: flex; align-items: center; gap: 12px; }
+.eventos-mes::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(159, 243, 238, 0.5), transparent); }
+.eventos-lado { position: sticky; top: 84px; }
+
+/* ── Boleto ─────────────────────────────────────────────────────────── */
+.boleto {
+  --tinta: #e9edf8;
+  position: relative; display: grid; grid-template-columns: 96px 1fr; margin-bottom: 18px;
+  color: var(--tinta); filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.7));
+}
+.boleto-talon, .boleto-cuerpo {
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 0%, rgba(150, 130, 255, 0.14), transparent 70%),
+    radial-gradient(circle, rgba(200, 210, 240, 0.07) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    linear-gradient(160deg, #161828, #090a12);
+}
+/* el talón con la fecha, separado por una línea perforada */
+.boleto-talon {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 14px 6px;
+  border-right: 2px dashed rgba(200, 210, 235, 0.35);
+  mask: radial-gradient(circle 9px at 100% 0, transparent 98%, #000) top right / 100% 51% no-repeat,
+        radial-gradient(circle 9px at 100% 100%, transparent 98%, #000) bottom right / 100% 51% no-repeat;
+  -webkit-mask: radial-gradient(circle 9px at 100% 0, transparent 98%, #000) top right / 100% 51% no-repeat,
+                radial-gradient(circle 9px at 100% 100%, transparent 98%, #000) bottom right / 100% 51% no-repeat;
+}
+.boleto-mes { font-family: var(--japones); letter-spacing: 0.2em; font-size: var(--t-14); color: #9ff3ee; text-transform: uppercase; }
+.boleto-dia { font-family: 'Grenze Gotisch', var(--fraktur); font-weight: 800; font-size: 3rem; line-height: 0.9; }
+.boleto-anio { font-size: var(--t-14); opacity: 0.7; }
+.boleto-cuerpo {
+  position: relative; padding: 14px 18px 14px 20px; min-width: 0;
+  mask: radial-gradient(circle 9px at 0 0, transparent 98%, #000) top left / 100% 51% no-repeat,
+        radial-gradient(circle 9px at 0 100%, transparent 98%, #000) bottom left / 100% 51% no-repeat;
+  -webkit-mask: radial-gradient(circle 9px at 0 0, transparent 98%, #000) top left / 100% 51% no-repeat,
+                radial-gradient(circle 9px at 0 100%, transparent 98%, #000) bottom left / 100% 51% no-repeat;
+}
+/* sello de tinta en la esquina */
+.boleto-cuerpo::after {
+  content: '公演'; position: absolute; right: 14px; top: 10px; padding: 4px 6px; writing-mode: vertical-rl;
+  font-family: var(--japones); font-weight: 800; font-size: 0.9rem; color: rgba(255, 107, 125, 0.75);
+  border: 2px solid rgba(255, 107, 125, 0.6); border-radius: 4px; rotate: 8deg; mix-blend-mode: screen;
+}
+.boleto-cuenta { margin: 0; font-size: var(--t-14); letter-spacing: 0.08em; color: #b9a8ff; }
+.boleto-banda { margin: 2px 52px 0 0; font-family: var(--fraktur); font-weight: 400; font-size: 2rem; line-height: 1.05; }
+.boleto-banda a { color: inherit; text-decoration: none; text-shadow: 0 0 16px rgba(160, 140, 255, 0.4); }
+.boleto-banda a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.boleto-gira { margin: 2px 0 0; font-style: italic; opacity: 0.85; }
+.boleto-lugar { margin: 6px 0 0; font-size: var(--t-16); color: #c8d0e6; }
+.boleto-van { display: flex; align-items: center; gap: 0; margin: 10px 0 0; }
+.boleto-van .retrato { margin-right: -8px; border: 2px solid #0b0c14; }
+.boleto-van span { margin-left: 16px; font-size: var(--t-14); color: #9ff3ee; }
+.boleto-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.boleto-acciones .boton[aria-pressed='true'] { box-shadow: 0 0 18px rgba(159, 243, 238, 0.45); }
+
+/* ── Evento solo ────────────────────────────────────────────────────── */
+.evento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 28px; align-items: start; }
+.evento .boleto-banda { font-size: 2.8rem; }
+.datos { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+.datos dt { color: #9ff3ee; font-family: var(--japones); letter-spacing: 0.12em; }
+.datos dd { margin: 0; }
+
+.charla { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
+.charla-mensaje { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.charla-mensaje p { margin: 0; }
+.charla-cabeza { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.charla-mensaje > div { padding: 8px 12px; background: rgba(255, 255, 255, 0.03); border-left: 2px solid rgba(185, 168, 255, 0.5); }
+.charla-mia > div { border-left-color: #9ff3ee; }
+
+.almas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.almas li { display: flex; align-items: center; gap: 8px; }
+.almas li > a:first-child { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: var(--texto); text-decoration: none; }
+.almas small { display: block; }
+.almas span { display: flex; flex-direction: column; min-width: 0; }
+.almas-dm { font-size: 1.1rem; text-decoration: none; }
+
+.lista-simple { margin: 6px 0 0; padding-left: 18px; }
+.etiqueta { font-size: var(--t-14); padding: 1px 6px; border: 1px solid currentColor; }
+.etiqueta-propuesto { color: #b9a8ff; }
+.etiqueta-rechazado { color: var(--texto-tenue); }
+
+@media (max-width: 900px) {
+  .eventos, .evento { grid-template-columns: 1fr; }
+  .eventos-lado { position: static; }
+}
+@media (max-width: 520px) {
+  .boleto { grid-template-columns: 70px 1fr; }
+  .boleto-dia { font-size: 2.3rem; }
+  .boleto-banda { font-size: 1.6rem; }
+}
+.eventos-pais { display: flex; align-items: center; gap: 8px; margin: -8px 0 18px; }
+.eventos-pais label { color: var(--texto-tenue); font-size: var(--t-14); }
+.eventos-pais select { min-width: 0; max-width: 240px; }

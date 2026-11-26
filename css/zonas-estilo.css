@@ -1,0 +1,120 @@
+/* NecroSpace · cada zona viste sus cajas, pestañas y botones a su manera.
+   Hechicería: cristal negro y sellos · Capilla: misal de terciopelo · Mercado: flyers de fotocopia
+   Relicario: terciopelo y filigrana de plata · Oráculo: cartas de tarot · Criptas: encaje y cadenas */
+
+/* ═══ Hechicería: cristal negro con un sello que brilla ════════════════════ */
+[data-zona='cementerio'] .marco {
+  border: 1px solid rgba(127, 214, 208, 0.38); border-radius: 3px;
+  background:
+    url('../assets/adornos/sello-magico-tenue.svg') right -90px top -90px / 260px no-repeat,
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(127, 214, 208, 0.12), transparent 70%),
+    url('../assets/texturas/terciopelo.webp'),
+    linear-gradient(170deg, #0d1719, #05090a 70%);
+  box-shadow: inset 0 0 0 5px #060a0b, inset 0 0 0 6px rgba(201, 210, 208, 0.18), inset 0 0 40px rgba(127, 214, 208, 0.08), 0 26px 40px -14px #000;
+}
+[data-zona='cementerio'] .marco-titulo {
+  justify-content: center; gap: 16px; background: none; color: #e6f2f0; font-size: 1.9rem;
+  text-shadow: 0 0 16px rgba(127, 214, 208, 0.6), 1px 1px 0 #000;
+  border-bottom: 1px solid rgba(127, 214, 208, 0.3); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+[data-zona='cementerio'] .marco-titulo::before { content: '☾'; font-family: var(--texto-fuente); font-size: 1.3rem; color: #7fd6d0; }
+[data-zona='cementerio'] .marco-titulo::after { content: '☽'; border: 0; letter-spacing: 0; padding: 0; font-size: 1.3rem; color: #7fd6d0; opacity: 1; }
+[data-zona='cementerio'] .boton { box-shadow: 0 0 0 1px rgba(127, 214, 208, 0.4), 0 0 18px -4px rgba(127, 214, 208, 0.6); }
+
+/* ═══ Capilla: misal de terciopelo con marco de plata ═══════════════════════ */
+[data-zona='capilla'] .marco {
+  border: 1px solid #9aa5a2; border-radius: 60px 60px 4px 4px / 34px 34px 4px 4px;
+  outline: 1px solid #3c4443; outline-offset: 5px;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(127, 214, 208, 0.1), transparent 70%),
+    url('../assets/texturas/terciopelo.webp'), linear-gradient(to bottom, #0f1c1e, #070b0c);
+}
+[data-zona='capilla'] .marco-titulo {
+  justify-content: center; gap: 18px; background: none; color: #dfe6e4; padding-top: 18px;
+  border-bottom: 1px solid rgba(185, 194, 191, 0.35); box-shadow: none; text-shadow: 0 0 18px rgba(127, 214, 208, 0.45);
+}
+[data-zona='capilla'] .marco-titulo::before { content: '✠'; font-family: var(--texto-fuente); color: #9aa5a2; font-size: 1.1rem; }
+[data-zona='capilla'] .marco-titulo::after { content: '✠'; border: 0; padding: 0; letter-spacing: 0; color: #9aa5a2; font-size: 1.1rem; opacity: 1; }
+[data-zona='capilla'] .boton { border-radius: 30px 30px 2px 2px; }
+
+/* ═══ Mercado negro: flyers de visual kei fotocopiados y pegados con cinta ════ */
+[data-zona='mercado'] .marco {
+  --texto: #141014; --texto-tenue: #4d4b46; --fondo: #f1eee6; --superficie: transparent; --borde: #141014;
+  --enlace: #1d4a4f; --acento: #141014; --sobre-acento: #f1eee6; --acento-vivo: #1d4a4f;
+  color: var(--texto); border: 0; transform: rotate(-0.5deg);
+  background:
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(60, 54, 44, 0.3) 100%),
+    url('../assets/texturas/papel.webp'), #e8e4da;
+  box-shadow: 0 14px 30px -10px #000, 0 2px 0 rgba(0, 0, 0, 0.3);
+  filter: contrast(1.08) grayscale(0.4);
+}
+[data-zona='mercado'] .marco:nth-of-type(even) { transform: rotate(0.6deg); }
+[data-zona='mercado'] .marco::before, [data-zona='mercado'] .marco::after {
+  content: ''; position: absolute; top: -14px; width: 110px; height: 32px; z-index: 2; pointer-events: none;
+  background: url('../assets/adornos/cinta.svg') center / 100% 100% no-repeat;
+}
+[data-zona='mercado'] .marco::before { left: -26px; transform: rotate(-32deg); }
+[data-zona='mercado'] .marco::after { right: -26px; transform: rotate(28deg); }
+[data-zona='mercado'] .marco-titulo {
+  background: #141014; color: #f1eee6; text-shadow: 2px 2px 0 #000; font-size: 2rem; letter-spacing: 0.03em;
+  box-shadow: none; margin: 10px 10px 0;
+}
+[data-zona='mercado'] .marco-titulo::after { content: '闇市'; font-family: var(--japones); border: 0; letter-spacing: 0.3em; font-size: var(--t-16); }
+[data-zona='mercado'] .marco .tenue { color: #4d4b46; }
+[data-zona='mercado'] .marco input, [data-zona='mercado'] .marco textarea, [data-zona='mercado'] .marco select { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25); }
+[data-zona='mercado'] .capitulos a { background: #f1eee6; color: #141014; border: 2px solid #141014; transform: rotate(var(--g, -1deg)); box-shadow: 3px 3px 0 #000; }
+[data-zona='mercado'] .capitulos a:nth-child(even) { --g: 1.2deg; }
+[data-zona='mercado'] .capitulos a[aria-current] { background: #141014; color: #f1eee6; border-color: #f1eee6; }
+/* productos: fotos de fotocopia pegadas en el aparador */
+[data-zona='mercado'] .aparador .producto {
+  background: url('../assets/texturas/papel.webp'), #ebe7dd; color: #141014; border: 0;
+  padding: 10px 10px 14px; filter: grayscale(0.25) contrast(1.05);
+}
+[data-zona='mercado'] .aparador .producto img { border: 2px solid #141014; filter: grayscale(1) contrast(1.3); }
+[data-zona='mercado'] .aparador .producto:hover img { filter: grayscale(0.2) contrast(1.1); }
+[data-zona='mercado'] .aparador .producto .tenue { color: #4d4b46; }
+[data-zona='mercado'] .aparador .producto-nombre { font-family: var(--fraktur); font-size: 1.5rem; }
+
+/* ═══ Relicario: terciopelo con filigrana de plata ══════════════════════════ */
+[data-zona='relicario'] .marco {
+  border: 3px double #c9d0ce; border-radius: 4px;
+  background:
+    radial-gradient(circle at 12px 12px, #c9d0ce 0 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 12px) 12px, #c9d0ce 0 2px, transparent 3px),
+    radial-gradient(circle at 12px calc(100% - 12px), #c9d0ce 0 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #c9d0ce 0 2px, transparent 3px),
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(127, 214, 208, 0.12), transparent 70%),
+    url('../assets/texturas/terciopelo.webp'), linear-gradient(to bottom, #0d1d1f, #060a0b);
+  box-shadow: 0 0 0 1px #000, 0 0 40px -8px rgba(127, 214, 208, 0.25), 0 26px 40px -16px #000;
+}
+[data-zona='relicario'] .marco-titulo {
+  justify-content: center; margin: 14px auto 0; width: fit-content; padding: 6px 30px;
+  background: linear-gradient(to bottom, #f1f4f3, #9aa5a2 55%, #d5dbd9); color: #141818;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); border-radius: 2px;
+  box-shadow: 0 0 0 1px #000, 0 6px 14px rgba(0, 0, 0, 0.7);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
+[data-zona='relicario'] .marco-titulo::after { display: none; }
+[data-zona='relicario'] .marco-cuerpo { padding-top: 20px; }
+
+/* ═══ Oráculo: cartas de tarot ══════════════════════════════════════════════ */
+:is([data-zona='oraculo'], [data-zona='eventos']) .marco {
+  border: 1px solid #b9c2bf; border-radius: 16px;
+  background:
+    radial-gradient(1px 1px at 20% 30%, #dff8f5, transparent), radial-gradient(1px 1px at 70% 20%, #dff8f5, transparent),
+    radial-gradient(1.5px 1.5px at 85% 70%, #dff8f5, transparent), radial-gradient(1px 1px at 35% 80%, #dff8f5, transparent),
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(127, 170, 214, 0.14), transparent 70%),
+    linear-gradient(to bottom, #0b1219, #05080b);
+  box-shadow: inset 0 0 0 8px #070b0f, inset 0 0 0 9px #6d7775, 0 24px 40px -14px #000;
+}
+:is([data-zona='oraculo'], [data-zona='eventos']) .marco-titulo { justify-content: center; gap: 14px; background: none; color: #e6eef2; padding-top: 22px; box-shadow: none; text-shadow: 0 0 20px rgba(210, 232, 245, 0.5); }
+:is([data-zona='oraculo'], [data-zona='eventos']) .marco-titulo::before { content: '☾'; font-family: var(--texto-fuente); }
+:is([data-zona='oraculo'], [data-zona='eventos']) .marco-titulo::after { content: '☽'; border: 0; padding: 0; letter-spacing: 0; font-size: 1.6rem; }
+
+/* ═══ Menú del friso: cada zona se anuncia con su color ═════════════════════ */
+[data-zona='capilla'] .friso-zonas a[aria-current='page'], [data-zona='relicario'] .friso-zonas a[aria-current='page'] { text-shadow: 0 0 14px rgba(127, 214, 208, 0.9); }
+[data-zona='mercado'] .friso-zonas a[aria-current='page'] { color: #f1eee6; background: #141014; padding: 4px 10px; border: 1px solid #f1eee6; }
+:is([data-zona='oraculo'], [data-zona='eventos']) .friso-zonas a[aria-current='page'] { color: #e6eef2; text-shadow: 0 0 16px rgba(210, 232, 245, 0.9); }
+[data-zona='mercado'] .friso-zonas a[aria-current='page']::after { display: none; }
+[data-zona='mercado'] .marco .puestos .vecino { --texto: #f1eee6; --texto-tenue: #b9b3a6; color: #f1eee6; }
+[data-zona='mercado'] .marco .puestos .vecino-nombre { color: #f1eee6; }

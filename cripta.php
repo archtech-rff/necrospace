@@ -54,34 +54,42 @@ if (es_post()) {
 }
 
 // ── Datos de la página ──────────────────────────────────────────────────────
-if (!$cripta['es_mia']) {
-    try {
-        sb_rpc('registrar_visita', ['p_usuario' => $usuario['id']]);
-        $perfil['visitas']++;   // esta visita ya cuenta
-    } catch (ErrorSupabase) {
-    }
-}
-
+// Todo lo que falta del perfil se pide junto (en paralelo): la página espera una sola vez.
 $pagina = max(0, (int) ($_GET['p'] ?? 0));
-$filas = sb_leer('muro', [
-    'select' => 'id,contenido,creado_en,autor_id,autor:usuarios!muro_autor_id_fkey(username,perfiles(nombre_visible,avatar_path))',
-    'perfil_id' => 'eq.' . $usuario['id'],
-    'order' => 'creado_en.desc',
-    'offset' => $pagina * FIRMAS_POR_PAGINA,
-    'limit' => FIRMAS_POR_PAGINA + 1,   // una de más para saber si hay otra página
-]);
+$juntas = [
+    'muro' => ['leer', 'muro', [
+        'select' => 'id,contenido,creado_en,autor_id,autor:usuarios!muro_autor_id_fkey(username,perfiles(nombre_visible,avatar_path))',
+        'perfil_id' => 'eq.' . $usuario['id'],
+        'order' => 'creado_en.desc',
+        'offset' => $pagina * FIRMAS_POR_PAGINA,
+        'limit' => FIRMAS_POR_PAGINA + 1,   // una de más para saber si hay otra página
+    ]],
+    'perfil' => ['leer', 'perfiles', ['select' => 'css_propio,html_propio,honmei,banda_favorita,ciudad,marco,estado', 'usuario_id' => 'eq.' . $usuario['id'], 'limit' => 1]],
+    'va' => ['leer', 'asistencias', ['select' => 'tipo,eventos!asistencias_evento_id_fkey(id,banda,fecha,ciudad,estado)', 'usuario_id' => 'eq.' . $usuario['id'], 'tipo' => 'eq.voy', 'limit' => 20]],
+];
+// Una visita cuenta solo cuando alguien abre el perfil, no cuando el navegador lo adelanta al pasar el ratón.
+$adelantada = str_contains($_SERVER['HTTP_SEC_PURPOSE'] ?? $_SERVER['HTTP_PURPOSE'] ?? '', 'prefetch');
+if (!$cripta['es_mia'] && !$adelantada) $juntas['visita'] = ['rpc', 'registrar_visita', ['p_usuario' => $usuario['id']]];
+$datos = sb_varios($juntas);
+if (array_key_exists('visita', $datos) && !($datos['visita'] instanceof ErrorSupabase)) $perfil['visitas']++;   // esta visita ya cuenta
+
+$filas = sb_dato($datos['muro']);
 $hayMas = count($filas) > FIRMAS_POR_PAGINA;
 $firmas = array_slice($filas, 0, FIRMAS_POR_PAGINA);
 
+// Código propio, escena (honmei, banda, ciudad, marco) y estado MSN salen de la misma fila.
+// Si la base es vieja y le falta alguna columna, se piden por separado como antes.
+$fila = $datos['perfil'] instanceof ErrorSupabase ? null : ($datos['perfil'][0] ?? []);
+if ($fila === null) {
+    $fila = [];
+    foreach (['css_propio,html_propio', 'honmei,banda_favorita,ciudad,marco', 'honmei,banda_favorita,ciudad', 'estado'] as $campos) {
+        try { $fila += sb_uno('perfiles', ['select' => $campos, 'usuario_id' => 'eq.' . $usuario['id']]) ?? []; } catch (ErrorSupabase) {}
+    }
+}
 // Código propio (CSS y HTML del dueño). Con ?simple=1 se ve el perfil sin ese código.
 $codigo = null;
-try {
-    $fila = sb_uno('perfiles', ['select' => 'css_propio,html_propio', 'usuario_id' => 'eq.' . $usuario['id']]);
-    if ($fila && ($fila['css_propio'] !== '' || $fila['html_propio'] !== '')) {
-        $codigo = ['css' => $fila['css_propio'], 'html' => $fila['html_propio']];
-    }
-} catch (ErrorSupabase) {
-    // la base aún no tiene 04_codigo_propio.sql
+if (($fila['css_propio'] ?? '') !== '' || ($fila['html_propio'] ?? '') !== '') {
+    $codigo = ['css' => $fila['css_propio'] ?? '', 'html' => $fila['html_propio'] ?? ''];
 }
 $sinCodigo = isset($_GET['simple']);
 
@@ -105,15 +113,8 @@ if ($acento) {
 }
 
 // Su escena: honmei, banda y ciudad, y los lives a los que va.
-try {
-    $escena = sb_uno('perfiles', ['select' => 'honmei,banda_favorita,ciudad,marco', 'usuario_id' => 'eq.' . $usuario['id']]) ?? [];
-} catch (ErrorSupabase) {
-    // la base aún no tiene 08_marcos.sql: sin marco
-    $escena = sb_uno('perfiles', ['select' => 'honmei,banda_favorita,ciudad', 'usuario_id' => 'eq.' . $usuario['id']]) ?? [];
-}
-try { $escena += sb_uno('perfiles', ['select' => 'estado', 'usuario_id' => 'eq.' . $usuario['id']]) ?? []; } catch (ErrorSupabase) {}
-$vaA = array_values(array_filter(array_map(fn($a) => $a['eventos'],
-    sb_leer('asistencias', ['select' => 'tipo,eventos!asistencias_evento_id_fkey(id,banda,fecha,ciudad,estado)', 'usuario_id' => 'eq.' . $usuario['id'], 'tipo' => 'eq.voy', 'limit' => 20])),
+$escena = array_intersect_key($fila, array_flip(['honmei', 'banda_favorita', 'ciudad', 'marco', 'estado']));
+$vaA = array_values(array_filter(array_map(fn($a) => $a['eventos'], sb_dato($datos['va'])),
     fn($e) => $e && $e['estado'] === 'aprobado' && $e['fecha'] >= hoy_mx()));
 usort($vaA, fn($a, $b) => strcmp($a['fecha'], $b['fecha']));
 
@@ -154,7 +155,7 @@ $siguiendo = (int) $cripta['seguidores'];
 <?= con_marco(retrato($perfil + ['username' => $usuario['username']], 'retrato-grande'), $escena['marco'] ?? '') ?>
 <div class="perfil-ficha-datos">
 <?php if (($escena['ciudad'] ?? '') !== ''): ?><p><?= e($escena['ciudad']) ?></p><?php endif ?>
-<p><?= $siguiendo ?> <?= $siguiendo === 1 ? 'seguidor' : 'seguidores' ?></p>
+<p><span data-cuenta-de="seguidores"><?= $siguiendo ?></span> <?= $siguiendo === 1 ? 'seguidor' : 'seguidores' ?></p>
 <p class="perfil-visitas"><span class="contador"><?= str_pad((string) $perfil['visitas'], 6, '0', STR_PAD_LEFT) ?></span> visitas</p>
 <?php if ($cripta['insignia']): ?><p class="insignia">Insignia: <?= e($cripta['insignia']['nombre']) ?></p><?php endif ?>
 <?php if ($cripta['es_vendedor']): ?><p class="insignia">Vendedor del Mercado</p><?php endif ?>
@@ -187,7 +188,7 @@ $siguiendo = (int) $cripta['seguidores'];
 </div>
 <?php else: ?>
 <div class="contacto">
-<form method="post" action="<?= e($aqui) ?>"><?= campo_sello() ?><input type="hidden" name="accion" value="<?= $cripta['lo_sigo'] ? 'dejar' : 'seguir' ?>"><button type="submit" class="contacto-op"><span aria-hidden="true"><?= $cripta['lo_sigo'] ? '−' : '+' ?></span><?= $cripta['lo_sigo'] ? 'Dejar de seguir' : 'Seguir' ?></button></form>
+<form method="post" action="<?= e($aqui) ?>" data-rapido data-si="seguir" data-no="dejar" data-cuenta="seguidores"><?= campo_sello() ?><input type="hidden" name="accion" value="<?= $cripta['lo_sigo'] ? 'dejar' : 'seguir' ?>"><button type="submit" class="contacto-op" aria-pressed="<?= $cripta['lo_sigo'] ? 'true' : 'false' ?>" data-texto-si="Dejar de seguir" data-texto-no="Seguir" data-signo><span aria-hidden="true" class="rapido-signo"><?= $cripta['lo_sigo'] ? '−' : '+' ?></span><span class="rapido-texto"><?= $cripta['lo_sigo'] ? 'Dejar de seguir' : 'Seguir' ?></span></button></form>
 <a class="contacto-op" href="mensajes.php?con=nuevo&amp;u=<?= rawurlencode($usuario['username']) ?>"><span aria-hidden="true">✉</span>Mandar mensaje</a>
 <a class="contacto-op" href="#muro"><span aria-hidden="true">✍</span>Firmar su muro</a>
 <?php if ($cripta['tienda']): ?><a class="contacto-op" href="tienda.php?t=<?= rawurlencode($cripta['tienda']['slug']) ?>"><span aria-hidden="true">¥</span>Ver su puesto</a><?php else: ?><a class="contacto-op" href="#top8"><span aria-hidden="true">★</span>Ver su Top 8</a><?php endif ?>
@@ -232,7 +233,7 @@ $siguiendo = (int) $cripta['seguidores'];
 </div></section>
 
 <section class="marco" id="top8"><h2 class="marco-titulo">Top 8 de <?= e($nombre) ?></h2><div class="marco-cuerpo">
-<p class="tenue"><?= e($nombre) ?> tiene <?= $siguiendo ?> <?= $siguiendo === 1 ? 'seguidor' : 'seguidores' ?>.</p>
+<p class="tenue"><?= e($nombre) ?> tiene <span data-cuenta-de="seguidores"><?= $siguiendo ?></span> <?= $siguiendo === 1 ? 'seguidor' : 'seguidores' ?>.</p>
 <?php if ($cripta['top']): ?>
 <div class="top8">
 <?php foreach ($cripta['top'] as $amigo): ?>

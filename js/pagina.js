@@ -70,6 +70,11 @@ document.addEventListener('submit', async (evento) => {
     document.body.append(flor);
     setTimeout(() => flor.remove(), 1600);
   }
+  // flores y seguir: el botón cambia al instante y se guarda por debajo
+  if (form.hasAttribute('data-rapido') && form.method.toLowerCase() === 'post' && window.fetch) {
+    evento.preventDefault();
+    return enviarRapido(form);
+  }
   const botones = [...form.querySelectorAll('button[type="submit"], button:not([type])')];
   // los GET (buscadores) y los que piden recargar siguen el camino normal
   if (form.method.toLowerCase() !== 'post' || form.hasAttribute('data-recargar') || !window.fetch) {
@@ -95,6 +100,60 @@ document.addEventListener('submit', async (evento) => {
     botones.forEach((b) => { if (b.isConnected) b.disabled = false; });
   }
 });
+
+// ── Acciones rápidas, como el "me gusta" de YouTube ─────────────────────────
+// El botón, el número y el texto cambian en cuanto se toca; la petición va por debajo
+// y PHP contesta un JSON corto (sin armar la página). Si la base dice que no, se regresa.
+function alternar(form) {
+  const boton = form.querySelector('button');
+  const activo = boton.getAttribute('aria-pressed') !== 'true';
+  boton.setAttribute('aria-pressed', String(activo));
+  form.querySelector('input[name="accion"]').value = activo ? form.dataset.no : form.dataset.si;
+  if (boton.dataset.textoSi) boton.querySelector('.rapido-texto').textContent = activo ? boton.dataset.textoSi : boton.dataset.textoNo;
+  if (boton.hasAttribute('data-signo')) boton.querySelector('.rapido-signo').textContent = activo ? '−' : '+';
+  if (form.dataset.claseSi) boton.classList.toggle(form.dataset.claseSi, activo);
+  if (form.dataset.conEfecto) { if (activo) delete form.dataset.efecto; else form.dataset.efecto = form.dataset.conEfecto; }
+  if (form.dataset.cuenta) {
+    for (const n of document.querySelectorAll(`[data-cuenta-de="${CSS.escape(form.dataset.cuenta)}"]`)) {
+      n.textContent = String(Math.max(0, (parseInt(n.textContent, 10) || 0) + (activo ? 1 : -1)));
+    }
+  }
+  boton.classList.remove('rapido-late');
+  void boton.offsetWidth;
+  boton.classList.add('rapido-late');
+}
+
+function mostrarAvisos(lista) {
+  const caja = document.getElementById('avisos');
+  for (const [texto, tipo] of lista || []) {
+    const p = document.createElement('p');
+    p.className = 'aviso aviso-' + tipo;
+    if (tipo === 'error') p.setAttribute('role', 'alert');
+    p.textContent = texto;
+    caja?.append(p);
+    programarAviso(p);
+  }
+}
+
+async function enviarRapido(form) {
+  if (form.dataset.enviando) return;
+  form.dataset.enviando = '1';
+  const datos = new FormData(form);          // con la acción de antes de cambiar el botón
+  alternar(form);
+  try {
+    const r = await fetch(form.action || location.href, { method: 'POST', body: datos, credentials: 'same-origin', headers: { 'X-Necro': 'rapido' } });
+    const json = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+    if (!json) throw new Error('sin json');
+    mostrarAvisos(json.avisos);
+    if (!json.ok) alternar(form);
+    else if (json.ir && json.ir.startsWith('entrar.php')) location.href = json.ir;
+  } catch {
+    alternar(form);
+    mostrarAvisos([['No se pudo guardar. Revisa tu conexión e inténtalo otra vez.', 'error']]);
+  } finally {
+    delete form.dataset.enviando;
+  }
+}
 
 // Enlaces dentro de la misma página (páginas del muro, orden, categorías): sin recargar.
 document.addEventListener('click', async (evento) => {

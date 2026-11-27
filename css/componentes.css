@@ -268,3 +268,8 @@ main > .marco + .marco, main > .marco + .editar, main > .editar + .marco, main >
 .legal ul { padding-left: 1.2em; display: grid; gap: 6px; }
 .clave-fila { display: flex; gap: 8px; align-items: stretch; }
 .clave-fila input { flex: 1 1 auto; min-width: 0; }
+
+/* Acciones rápidas (flores, seguir): un latido corto al tocar, como confirmación */
+.rapido-late { animation: rapido-late 0.32s ease-out; }
+@keyframes rapido-late { 40% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .rapido-late { animation: none; } }

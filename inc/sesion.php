@@ -117,7 +117,26 @@ function exigir_sesion(): array
 
 function redirigir(string $a): never
 {
+    if (es_rapido()) responder_rapido($a);
     header('Location: ' . $a, true, 303);
+    exit;
+}
+
+// Acciones rápidas (flores, seguir): el navegador ya cambió el botón al instante y solo
+// necesita saber si se guardó. En vez de redirigir y armar la página entera, se contesta
+// un JSON corto con los avisos. Así no se recarga nada y tarda una sola petición.
+function es_rapido(): bool
+{
+    return ($_SERVER['HTTP_X_NECRO'] ?? '') === 'rapido';
+}
+
+function responder_rapido(?string $ir = null): never
+{
+    $avisos = avisos_pendientes();
+    $error = array_filter($avisos, fn($a) => $a[1] === 'error');
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['ok' => !$error, 'avisos' => $avisos, 'ir' => $ir], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -159,6 +178,7 @@ function es_post(): bool
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') return false;
     if (!hash_equals(sello(), (string) ($_POST['sello'] ?? ''))) {
         aviso('El formulario caducó. Vuelve a intentarlo.', 'error');
+        if (es_rapido()) responder_rapido();
         return false;
     }
     // Silenciado por moderación: puede navegar, pero no publicar (la base también lo frena).
@@ -166,6 +186,7 @@ function es_post(): bool
     $quien = yo();
     if ($quien && !empty($quien['silenciado_hasta']) && !in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), $libres, true)) {
         aviso('Estás silenciado por moderación hasta el ' . date('d/m/Y H:i', strtotime($quien['silenciado_hasta'])) . '. Puedes ver todo, pero no publicar. Detalles en Mi cuenta.', 'error');
+        if (es_rapido()) responder_rapido();
         return false;
     }
     return true;

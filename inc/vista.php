@@ -194,6 +194,7 @@ function pie(array $scripts = []): void
 <a href="<?= e($href) ?>"<?= $id === $zona ? ' aria-current="page"' : '' ?>><?= $nombre ?></a>
 <?php endforeach ?>
 </nav>
+<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"selector_matches": "a[href^='entrar.php'], a[href^='salir.php'], a[href^='captcha.php'], a[href^='recuperar.php'], a[href^='restablecer.php'], a[href^='caja.php'], a[href^='pasarela.php'], a[href^='llamada.php'], a[href^='admin.php'], a[href*='sala='], a[href*='accion='], [data-suave], [download], [target]"}}]}, "eagerness": "moderate"}]}</script>
 <script type="module" src="<?= ver('js/pagina.js') ?>"></script>
 <?php if ($yo): ?><script type="module" src="<?= ver('js/timbre.js') ?>"></script><?php endif ?>
 <?php if (!empty($GLOBALS['hay_mundo'])): ?>
@@ -224,9 +225,8 @@ function escena_zona(string $mundo, string $jp, string $titulo, string $texto = 
     echo '<script type="application/json" id="mundo-datos">' . json_encode($datos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) . '</script>';
 }
 
-// Un hechicero distinto cada día: [figura, versión, estilo, círculo, capa del frente].
+// Los hechiceros de Música: [figura, versión, estilo, círculo, capa del frente].
 const HECHIZOS = [
-    ['chico-vkei-1', 'negro', 'contorno', 'circulo-tinta', 'mano-alada'],
     ['hechicero-encapuchado', 'negro', 'contorno', 'circulo-transmutacion', 'manos-garras'],
     ['hechicero-orbe', 'hueso', 'difuso', 'runas-anillo', 'mano-garra'],
     ['hechicero-espada', 'negro', 'contorno', 'anillo-espinas', 'alas-finas'],
@@ -241,8 +241,15 @@ const HECHIZOS = [
 function escena_capas(string $jp, string $titulo, string $texto, array $canciones, string $pista = ''): void
 {
     $r = 'assets/recortes/';
-    // ?hechicero=N enseña otro (para presentar); si no, cambia solo cada día.
-    $n = isset($_GET['hechicero']) ? (int) $_GET['hechicero'] : (int) date('z');
+    // Cada vez que entras sale otro hechicero (nunca el mismo dos veces seguidas).
+    // ?hechicero=N enseña uno en particular, para presentar.
+    if (isset($_GET['hechicero'])) {
+        $n = (int) $_GET['hechicero'];
+    } else {
+        $antes = $_SESSION['hechicero'] ?? -1;
+        do { $n = random_int(0, count(HECHIZOS) - 1); } while ($n === $antes && count(HECHIZOS) > 1);
+        $_SESSION['hechicero'] = $n;
+    }
     [$figura, $version, $estilo, $circulo, $frente] = HECHIZOS[(($n % count(HECHIZOS)) + count(HECHIZOS)) % count(HECHIZOS)];
     echo '<section class="capas" aria-label="' . e($titulo) . '">';
     echo '<div class="capas-titulo"><span class="tategaki" aria-hidden="true">' . e($jp) . '</span><div><h1>' . e($titulo) . '</h1>';

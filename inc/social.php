@@ -81,9 +81,9 @@ function entrada_publicacion(array $a, bool $miFlor, array $respuestas, string $
     if ($url = url_publica($a['imagen_path'])) $html .= '<img class="entrada-imagen" src="' . e($url) . '" alt="Imagen de la publicación" loading="lazy">';
     $html .= '<footer class="entrada-pie">';
     if ($yo) {
-        $html .= '<form method="post" action="' . e($aqui) . '#pub-' . $id . '" class="en-linea"' . ($miFlor ? '' : ' data-efecto="flor"') . '>' . campo_sello()
+        $html .= '<form method="post" action="' . e($aqui) . '#pub-' . $id . '" class="en-linea" data-rapido data-si="flor" data-no="quitar-flor" data-cuenta="pub-' . $id . '" data-con-efecto="flor"' . ($miFlor ? '' : ' data-efecto="flor"') . '>' . campo_sello()
             . '<input type="hidden" name="publicacion" value="' . $id . '"><input type="hidden" name="accion" value="' . ($miFlor ? 'quitar-flor' : 'flor') . '">'
-            . '<button type="submit" class="flor-boton" aria-pressed="' . ($miFlor ? 'true' : 'false') . '"><img src="assets/lycoris.svg" alt="" width="16" height="22"> ' . (int) $a['cuenta'] . '<span class="visualmente-oculto"> flores</span></button></form>';
+            . '<button type="submit" class="flor-boton" aria-pressed="' . ($miFlor ? 'true' : 'false') . '"><img src="assets/lycoris.svg" alt="" width="16" height="22"> <span data-cuenta-de="pub-' . $id . '">' . (int) $a['cuenta'] . '</span><span class="visualmente-oculto"> flores</span></button></form>';
     } else {
         $html .= '<span class="flor-boton"><img src="assets/lycoris.svg" alt="" width="16" height="22"> ' . (int) $a['cuenta'] . '</span>';
     }

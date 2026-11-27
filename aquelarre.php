@@ -10,6 +10,27 @@ $yo = yo();
 $ver = ($_GET['ver'] ?? '') === 'sigo' && $yo ? 'sigo' : 'todo';
 $aqui = 'aquelarre.php' . ($ver === 'sigo' ? '?ver=sigo' : '');
 
+// ¿Hay publicaciones nuevas desde la última que veo? El feed pregunta esto cada rato
+// (js/feed.js) y, si hay, enseña "Ver N publicaciones nuevas", como en Twitter.
+if (isset($_GET['nuevas'])) {
+    $desde = max(0, (int) $_GET['nuevas']);
+    $filtro = ['select' => 'id', 'id' => 'gt.' . $desde, 'order' => 'id.desc', 'limit' => 20];
+    if ($yo) $filtro['autor_id'] = 'neq.' . $yo['id'];
+    $n = 0;
+    try {
+        if ($ver === 'sigo') {
+            $sigo = array_column(sb_leer('amistades', ['select' => 'amigo_id', 'usuario_id' => 'eq.' . $yo['id']]), 'amigo_id');
+            $n = $sigo ? count(sb_leer('publicaciones', ['autor_id' => 'in.(' . implode(',', $sigo) . ')'] + $filtro)) : 0;
+        } else {
+            $n = count(sb_leer('publicaciones', $filtro));
+        }
+    } catch (ErrorSupabase) {}
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['nuevas' => $n]);
+    exit;
+}
+
 if (es_post()) {
     if (!$yo) redirigir('entrar.php?volver=aquelarre.php#entrar');
     $pub = (int) campo('publicacion');
@@ -43,22 +64,28 @@ if (es_post()) {
 }
 
 // ── Datos ───────────────────────────────────────────────────────────────────
+// Primero el feed (hace falta para saber qué publicaciones hay); lo demás va junto, en paralelo.
 $actividad = sb_rpc('actividad', ['p_limite' => 50, 'p_solo_sigo' => $ver === 'sigo']) ?? [];
 $pubs = array_map(fn($a) => (int) $a['id'], array_filter($actividad, fn($a) => $a['tipo'] === 'publicacion'));
+$lista = implode(',', $pubs);
+$juntas = [
+    'proximos' => ['leer', 'eventos', ['select' => 'id,banda,fecha,ciudad,asistentes_count', 'estado' => 'eq.aprobado', 'fecha' => 'gte.' . hoy_mx(), 'order' => 'fecha.asc', 'limit' => 4]],
+    'usuarios' => ['leer', 'usuarios', ['select' => 'id,username,perfiles(nombre_visible,avatar_path,banda_favorita,honmei)', 'order' => 'creado_en.desc', 'limit' => 20]],
+];
+if ($pubs) $juntas['respuestas'] = ['leer', 'respuestas', ['select' => 'publicacion_id,contenido,creado_en,usuarios!respuestas_autor_id_fkey(username,perfiles(nombre_visible,avatar_path))', 'publicacion_id' => 'in.(' . $lista . ')', 'order' => 'creado_en.asc', 'limit' => 300]];
+if ($pubs && $yo) $juntas['flores'] = ['leer', 'reacciones', ['select' => 'publicacion_id', 'usuario_id' => 'eq.' . $yo['id'], 'publicacion_id' => 'in.(' . $lista . ')']];
+if ($yo) $juntas['sigo'] = ['leer', 'amistades', ['select' => 'amigo_id', 'usuario_id' => 'eq.' . $yo['id']]];
+$datos = sb_varios($juntas);
+
 $respuestas = [];
+foreach (sb_dato($datos['respuestas'] ?? []) as $r) $respuestas[$r['publicacion_id']][] = $r;
 $misFlores = [];
-if ($pubs) {
-    $lista = implode(',', $pubs);
-    foreach (sb_leer('respuestas', ['select' => 'publicacion_id,contenido,creado_en,usuarios!respuestas_autor_id_fkey(username,perfiles(nombre_visible,avatar_path))', 'publicacion_id' => 'in.(' . $lista . ')', 'order' => 'creado_en.asc', 'limit' => 300]) as $r) {
-        $respuestas[$r['publicacion_id']][] = $r;
-    }
-    if ($yo) foreach (sb_leer('reacciones', ['select' => 'publicacion_id', 'usuario_id' => 'eq.' . $yo['id'], 'publicacion_id' => 'in.(' . $lista . ')']) as $r) $misFlores[$r['publicacion_id']] = true;
-}
-$proximos = sb_leer('eventos', ['select' => 'id,banda,fecha,ciudad,asistentes_count', 'estado' => 'eq.aprobado', 'fecha' => 'gte.' . hoy_mx(), 'order' => 'fecha.asc', 'limit' => 4]);
+foreach (sb_dato($datos['flores'] ?? []) as $r) $misFlores[$r['publicacion_id']] = true;
+$proximos = sb_dato($datos['proximos']);
 // almas para seguir: las más nuevas que todavía no sigo
-$sigo = $yo ? array_column(sb_leer('amistades', ['select' => 'amigo_id', 'usuario_id' => 'eq.' . $yo['id']]), 'amigo_id') : [];
+$sigo = array_column(sb_dato($datos['sigo'] ?? []), 'amigo_id');
 $sugeridas = array_slice(array_values(array_filter(
-    sb_leer('usuarios', ['select' => 'id,username,perfiles(nombre_visible,avatar_path,banda_favorita,honmei)', 'order' => 'creado_en.desc', 'limit' => 20]),
+    sb_dato($datos['usuarios']),
     fn($u) => !$yo || ($u['id'] !== $yo['id'] && !in_array($u['id'], $sigo, true))
 )), 0, 5);
 
@@ -84,6 +111,8 @@ zona_cabeza('集会', 'Comunidad', 'Lo que pasa en la ciudad: publicaciones, can
 <?php else: ?>
 <p class="componer componer-fuera"><a class="boton" href="entrar.php?volver=aquelarre.php#entrar">Entra</a> <span>para publicar, dejar flores y responder.</span></p>
 <?php endif ?>
+
+<button type="button" class="feed-nuevas" id="feed-nuevas" hidden data-url="<?= e($aqui) ?>"></button>
 
 <nav class="capitulos" aria-label="Qué ver">
 <a href="aquelarre.php" data-suave<?= $ver === 'todo' ? ' aria-current="page"' : '' ?>>Toda la ciudad</a>
@@ -115,4 +144,4 @@ zona_cabeza('集会', 'Comunidad', 'Lo que pasa en la ciudad: publicaciones, can
 <?php endif ?>
 </aside>
 </div>
-<?php pie();
+<?php pie(['feed']);

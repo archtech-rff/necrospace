@@ -28,12 +28,19 @@ function sb_pedir(string $metodo, string $ruta, $cuerpo = null, array $cabeceras
 {
     $cabeceras[] = 'apikey: ' . SUPABASE_KEY;
     if ($token) $cabeceras[] = 'Authorization: Bearer ' . $token;
-    $c = curl_init(rtrim(SUPABASE_URL, '/') . $ruta);
+    // Una sola conexión para todas las peticiones de la página: la primera abre HTTPS
+    // (lo más lento) y las demás la reusan. curl_reset borra las opciones, no la conexión.
+    static $c = null;
+    if ($c === null) $c = curl_init();
+    else curl_reset($c);
     curl_setopt_array($c, [
+        CURLOPT_URL => rtrim(SUPABASE_URL, '/') . $ruta,
         CURLOPT_CUSTOMREQUEST => $metodo,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 8,
         CURLOPT_TIMEOUT => 20,
+        CURLOPT_ENCODING => '',            // acepta gzip: llega menos
+        CURLOPT_TCP_KEEPALIVE => 1,
     ]);
     if ($cuerpo !== null) {
         $cabeceras[] = 'Content-Type: ' . $tipo;
@@ -42,7 +49,6 @@ function sb_pedir(string $metodo, string $ruta, $cuerpo = null, array $cabeceras
     curl_setopt($c, CURLOPT_HTTPHEADER, $cabeceras);
     $respuesta = curl_exec($c);
     $codigo = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
-    curl_close($c);
     if ($respuesta === false) throw new ErrorSupabase('No se pudo hablar con la base de datos. Inténtalo de nuevo.');
     return [$codigo, $respuesta === '' ? null : json_decode($respuesta, true)];
 }
@@ -68,6 +74,70 @@ function sb_rest(string $metodo, string $ruta, $cuerpo = null, array $cabeceras 
     [$codigo, $datos] = sb_pedir($metodo, '/rest/v1/' . $ruta, $cuerpo, $cabeceras, sesion_token());
     if ($codigo >= 300) throw new ErrorSupabase(sb_texto_error($codigo, $datos), $codigo);   // el código HTTP viaja en el error (300 = consulta ambigua)
     return $datos;
+}
+
+// Varias consultas al mismo tiempo (en paralelo), para que la página espere una sola vez.
+// $peticiones: clave => ['leer', tabla, consulta] | ['rpc', función, argumentos].
+// Devuelve clave => datos, o clave => ErrorSupabase si esa falló (las demás siguen).
+// Si el hosting no deja usar curl_multi, se hacen una por una y el resultado es igual.
+function sb_varios(array $peticiones): array
+{
+    $una = function (array $p) {
+        try {
+            return $p[0] === 'rpc' ? sb_rpc($p[1], $p[2] ?? []) : sb_leer($p[1], $p[2] ?? []);
+        } catch (ErrorSupabase $error) {
+            return $error;
+        }
+    };
+    $multi = count($peticiones) > 1 && function_exists('curl_multi_init') ? @curl_multi_init() : false;
+    if (!$multi) return array_map($una, $peticiones);
+
+    $token = sesion_token();
+    $base = rtrim(SUPABASE_URL, '/') . '/rest/v1/';
+    $manijas = [];
+    foreach ($peticiones as $clave => $p) {
+        $cab = ['apikey: ' . SUPABASE_KEY];
+        if ($token) $cab[] = 'Authorization: Bearer ' . $token;
+        $h = curl_init();
+        $opciones = [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 20, CURLOPT_ENCODING => ''];
+        if ($p[0] === 'rpc') {
+            $cab[] = 'Content-Type: application/json';
+            $opciones += [CURLOPT_URL => $base . 'rpc/' . $p[1], CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode((object) ($p[2] ?? []), JSON_UNESCAPED_UNICODE)];
+        } else {
+            $opciones += [CURLOPT_URL => $base . $p[1] . '?' . http_build_query($p[2] ?? [])];
+        }
+        curl_setopt_array($h, $opciones + [CURLOPT_HTTPHEADER => $cab]);
+        curl_multi_add_handle($multi, $h);
+        $manijas[$clave] = $h;
+    }
+    do {
+        $estado = curl_multi_exec($multi, $activas);
+        if ($activas) curl_multi_select($multi, 1.0);
+    } while ($activas && $estado === CURLM_OK);
+
+    $salida = [];
+    foreach ($manijas as $clave => $h) {
+        $texto = curl_multi_getcontent($h);
+        $codigo = (int) curl_getinfo($h, CURLINFO_RESPONSE_CODE);
+        curl_multi_remove_handle($multi, $h);
+        if ($codigo === 0 || $texto === null) {
+            $salida[$clave] = $una($peticiones[$clave]);          // falló la conexión: otra vez, sola
+            continue;
+        }
+        $datos = $texto === '' ? null : json_decode($texto, true);
+        $salida[$clave] = $codigo >= 300
+            ? new ErrorSupabase(sb_texto_error($codigo, $datos), $codigo)
+            : ($peticiones[$clave][0] === 'leer' ? ($datos ?? []) : $datos);
+    }
+    curl_multi_close($multi);
+    return $salida;
+}
+
+// El resultado de sb_varios, o lanza su error (para lo que la página sí necesita).
+function sb_dato($resultado)
+{
+    if ($resultado instanceof ErrorSupabase) throw $resultado;
+    return $resultado;
 }
 
 // Llama una función de la base:  sb_rpc('encender_vela', ['p_mensaje' => 'hola'])

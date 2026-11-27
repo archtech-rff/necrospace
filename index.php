@@ -6,13 +6,15 @@ require __DIR__ . '/inc/eventos.php';
 require __DIR__ . '/inc/social.php';
 
 $yo = yo();
-$proximos = sb_leer('eventos', ['select' => 'id,banda,titulo,fecha,hora,lugar,ciudad,pais,asistentes_count', 'estado' => 'eq.aprobado', 'fecha' => 'gte.' . hoy_mx(), 'order' => 'fecha.asc', 'limit' => 3]);
-$ultimo = array_slice(array_values(array_filter(sb_rpc('actividad', ['p_limite' => 20]) ?? [], fn($a) => true)), 0, 10);
-$criptas = array_map('persona', sb_leer('usuarios', [
-    'select' => 'username,perfiles(nombre_visible,avatar_path,epitafio)',
-    'order' => 'creado_en.desc',
-    'limit' => 8,
-]));
+// Las tres consultas van juntas (en paralelo): la portada espera una vez, no tres.
+$datos = sb_varios([
+    'proximos' => ['leer', 'eventos', ['select' => 'id,banda,titulo,fecha,hora,lugar,ciudad,pais,asistentes_count', 'estado' => 'eq.aprobado', 'fecha' => 'gte.' . hoy_mx(), 'order' => 'fecha.asc', 'limit' => 3]],
+    'actividad' => ['rpc', 'actividad', ['p_limite' => 20]],
+    'criptas' => ['leer', 'usuarios', ['select' => 'username,perfiles(nombre_visible,avatar_path,epitafio)', 'order' => 'creado_en.desc', 'limit' => 8]],
+]);
+$proximos = sb_dato($datos['proximos']);
+$ultimo = array_slice(array_values(sb_dato($datos['actividad']) ?? []), 0, 10);
+$criptas = array_map('persona', sb_dato($datos['criptas']));
 
 // Íconos del escritorio: [archivo, nombre, japonés, imagen de assets/recortes/hueso/].
 $iconos = [

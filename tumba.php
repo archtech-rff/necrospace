@@ -87,11 +87,11 @@ escena_capas('召喚', $tumba['titulo'], $tumba['artista'], [['id' => $tumba['id
 
 <div class="tumba-lado">
 <section class="marco" data-sombra><h2 class="marco-titulo">Flores</h2><div class="marco-cuerpo">
-<p class="contador"><img src="assets/lycoris.svg" alt="" width="40" height="40"><?= (int) $tumba['flores_count'] ?></p>
+<p class="contador"><img src="assets/lycoris.svg" alt="" width="40" height="40"><span data-cuenta-de="tumba"><?= (int) $tumba['flores_count'] ?></span></p>
 <?php if (!$yo): ?>
 <p class="tenue"><a href="entrar.php?volver=<?= rawurlencode($aqui) ?>#entrar">Entra</a> para dejar una flor.</p>
 <?php else: ?>
-<form method="post" action="<?= e($aqui) ?>"<?= $miFlor ? '' : ' data-efecto="flor"' ?>><?= campo_sello() ?><input type="hidden" name="accion" value="<?= $miFlor ? 'retirar' : 'flor' ?>"><button type="submit" class="boton<?= $miFlor ? ' boton-fantasma' : '' ?>"><?= $miFlor ? 'Retirar mi flor' : 'Dejar una flor' ?></button></form>
+<form method="post" action="<?= e($aqui) ?>" data-rapido data-si="flor" data-no="retirar" data-cuenta="tumba" data-clase-si="boton-fantasma" data-con-efecto="flor"<?= $miFlor ? '' : ' data-efecto="flor"' ?>><?= campo_sello() ?><input type="hidden" name="accion" value="<?= $miFlor ? 'retirar' : 'flor' ?>"><button type="submit" class="boton<?= $miFlor ? ' boton-fantasma' : '' ?>" aria-pressed="<?= $miFlor ? 'true' : 'false' ?>" data-texto-si="Retirar mi flor" data-texto-no="Dejar una flor"><span class="rapido-texto"><?= $miFlor ? 'Retirar mi flor' : 'Dejar una flor' ?></span></button></form>
 <?php endif ?>
 <?php if ($visitantes): ?>
 <p class="tenue">Pasaron por aquí:</p>

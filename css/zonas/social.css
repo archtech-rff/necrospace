@@ -227,3 +227,8 @@
 .puri-invitacion > span:first-child { font: 800 1.8rem var(--japones); color: var(--sangre); }
 .puri-invitacion strong { font-family: var(--gotica); font-size: 1.1rem; }
 .puri-invitacion:hover { border-color: var(--acento-vivo); color: var(--texto); }
+
+/* "Ver N publicaciones nuevas": se queda pegado arriba del feed mientras bajas */
+.feed-nuevas { position: sticky; top: 72px; z-index: 5; display: block; margin: 0 auto 12px; padding: 8px 18px; font: 600 0.95rem var(--texto-fuente); color: var(--sobre-acento); background: var(--acento); border: 1px solid var(--acento); box-shadow: var(--sombra-media); cursor: pointer; }
+.feed-nuevas:hover, .feed-nuevas:focus-visible { background: var(--acento-vivo); border-color: var(--acento-vivo); }
+.feed-nuevas[hidden] { display: none; }

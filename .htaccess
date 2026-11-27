@@ -6,3 +6,22 @@ ErrorDocument 404 /404.php
 # Los archivos internos y los SQL no se abren desde el navegador.
 RedirectMatch 404 /(inc|supabase|docs|cache|\.kiro|\.git|\.github|node_modules|tests/php)(/|$)
 RedirectMatch 404 /(package(-lock)?\.json|\.gitignore|README\.md)$
+
+# Velocidad: comprimir lo que es texto y guardar en el navegador lo que casi no cambia.
+# Los CSS llevan ?v=fecha en su dirección, así que al cambiar se piden de nuevo solos.
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/css "access plus 30 days"
+ExpiresByType image/webp "access plus 7 days"
+ExpiresByType image/png "access plus 7 days"
+ExpiresByType image/jpeg "access plus 7 days"
+ExpiresByType image/gif "access plus 7 days"
+ExpiresByType image/svg+xml "access plus 7 days"
+ExpiresByType font/woff2 "access plus 30 days"
+# Los módulos de JavaScript se importan entre sí sin ?v=: se revisan siempre (si no cambiaron, llega un 304 vacío)
+ExpiresByType text/javascript "access plus 0 seconds"
+ExpiresByType application/javascript "access plus 0 seconds"
+</IfModule>

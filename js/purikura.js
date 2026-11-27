@@ -65,7 +65,7 @@ if (caja) {
       ctx.drawImage(fuente, dx, dy, dw, dh);
     }
     ctx.restore();
-    if (filtro === 'rosa') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = '#ff6fae'; ctx.fillRect(area.x, area.y, area.w, area.h); ctx.restore(); }
+    if (filtro === 'rosa') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = '#c2253a'; ctx.fillRect(area.x, area.y, area.w, area.h); ctx.restore(); }
   }
 
   // ── Marcos (dibujados, sin imágenes) ──
@@ -85,15 +85,15 @@ if (caja) {
     const estilos = {
       lycoris: { fondo: '#5e0b17', linea: '#f3d9d9', texto: '#ffe9ee', lema: 'NecroSpace  死者の都', fuente: '44px "UnifrakturMaguntia", serif' },
       kuro: { fondo: '#0a0a0c', linea: '#e8e2d2', texto: '#e8e2d2', lema: 'Memento mori', fuente: '46px "UnifrakturMaguntia", serif' },
-      kawaii: { fondo: '#ffc4dd', linea: '#ffffff', texto: '#d4247a', lema: '♡ oshare kei ♡', fuente: '800 36px "Shippori Mincho B1", serif' },
-      y2k: { fondo: '#1c2a6b', linea: '#bfe6ff', texto: '#ffffff', lema: 'NECRO★SPACE 2026', fuente: 'italic 900 40px Impact, "Arial Black", sans-serif' },
+      kawaii: { fondo: '#1b1417', linea: '#d8c4c9', texto: '#e9dade', lema: '✟ gothic lolita ✟', fuente: '40px "Grenze Gotisch", serif' },
+      y2k: { fondo: '#131718', linea: '#9ed8de', texto: '#ffffff', lema: 'NECRO★SPACE 2026', fuente: 'italic 900 40px Impact, "Arial Black", sans-serif' },
     }[marco];
     ctx.save();
     ctx.fillStyle = estilos.fondo;
     ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(BORDE, BORDE, W - BORDE * 2, H - BORDE * 2 - 58); ctx.fill('evenodd');
     if (marco === 'y2k') {   // cromado
       const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, '#9fd3ff'); g.addColorStop(0.35, '#3d4fb8'); g.addColorStop(0.6, '#ff7ad9'); g.addColorStop(1, '#7ef0ff');
+      g.addColorStop(0, '#0a0c0d'); g.addColorStop(0.35, '#5d6a6e'); g.addColorStop(0.55, '#ecefed'); g.addColorStop(0.75, '#3a4346'); g.addColorStop(1, '#0a0c0d');
       ctx.fillStyle = g; ctx.globalAlpha = 0.85;
       ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(BORDE, BORDE, W - BORDE * 2, H - BORDE * 2 - 58); ctx.fill('evenodd');
       ctx.globalAlpha = 1;
@@ -111,7 +111,7 @@ if (caja) {
     // adornos de esquina
     for (const [x, y] of [[BORDE / 2, BORDE / 2], [W - BORDE / 2, BORDE / 2], [BORDE / 2, H - 76], [W - BORDE / 2, H - 76]]) {
       if (marco === 'kuro') cruz(x, y, 26, estilos.linea);
-      else if (marco === 'kawaii') corazon(x, y, 1.5, '#ff5fa2');
+      else if (marco === 'kawaii') corazon(x, y, 1.5, '#c2253a');
       else estrella(x, y, 14, estilos.linea);
     }
     // lema abajo
@@ -156,7 +156,7 @@ if (caja) {
   function dibujarFecha() {
     const d = new Date();
     const texto = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-    ctx.save(); ctx.font = '26px "Jacquard 24", monospace'; ctx.textAlign = 'right'; ctx.fillStyle = '#ffde59';
+    ctx.save(); ctx.font = '26px "Jacquard 24", monospace'; ctx.textAlign = 'right'; ctx.fillStyle = '#f4e7c0';
     ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText(texto, W - BORDE - 10, H - BORDE - 76); ctx.fillText(texto, W - BORDE - 10, H - BORDE - 76); ctx.restore();
   }
 
@@ -241,7 +241,7 @@ if (caja) {
   });
   caja.querySelector('.puri-sellos').addEventListener('click', (e) => {
     const b = e.target.closest('[data-sello]'); if (!b) return;
-    pegar({ tipo: 'texto', texto: b.dataset.sello, color: ['#ff4f9a', '#7fd6d0', '#ffde59', '#b388ff'][pegados.length % 4] });
+    pegar({ tipo: 'texto', texto: b.dataset.sello, color: ['#ecefed', '#7fd6d0', '#c2253a', '#f4e7c0'][pegados.length % 4] });
   });
   document.getElementById('puri-agregar-texto').addEventListener('click', () => {
     const t = document.getElementById('puri-texto').value.trim();

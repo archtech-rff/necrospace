@@ -59,8 +59,8 @@ zona_cabeza('プリ', 'Cabina de purikura', 'Foto, marco, stickers y brillitos, 
 <section class="marco"><h2 class="marco-titulo">Marco</h2><div class="marco-cuerpo puri-opciones" id="puri-marcos">
 <button type="button" data-marco="lycoris" aria-pressed="true">Lycoris 彼岸花</button>
 <button type="button" data-marco="kuro">Kuro 黒</button>
-<button type="button" data-marco="kawaii">Oshare ♡</button>
-<button type="button" data-marco="y2k">Y2K ★</button>
+<button type="button" data-marco="kawaii">Gosurori ✟</button>
+<button type="button" data-marco="y2k">Y2K cromo</button>
 <button type="button" data-marco="nada">Sin marco</button>
 </div></section>
 
@@ -69,7 +69,7 @@ zona_cabeza('プリ', 'Cabina de purikura', 'Foto, marco, stickers y brillitos, 
 <button type="button" data-filtro="normal">Normal</button>
 <button type="button" data-filtro="mono">Blanco y negro</button>
 <button type="button" data-filtro="sepia">Sepia</button>
-<button type="button" data-filtro="rosa">Rosa</button>
+<button type="button" data-filtro="rosa">Rojo lycoris</button>
 <button type="button" data-filtro="xerox">Fotocopia</button>
 </div></section>
 
@@ -81,7 +81,7 @@ zona_cabeza('プリ', 'Cabina de purikura', 'Foto, marco, stickers y brillitos, 
 <div class="puri-sellos"><?php foreach ($sellos as $t): ?><button type="button" data-sello="<?= e($t) ?>" lang="ja"><?= e($t) ?></button><?php endforeach ?></div>
 <div class="fila puri-texto">
 <input type="text" id="puri-texto" maxlength="24" placeholder="Escribe algo: tu nombre, la fecha…" aria-label="Texto para la foto">
-<input type="color" id="puri-color" value="#ff4f9a" aria-label="Color del texto">
+<input type="color" id="puri-color" value="#ecefed" aria-label="Color del texto">
 <button type="button" class="boton boton-chico" id="puri-agregar-texto">Agregar</button>
 </div>
 <div class="fila puri-edicion" id="puri-edicion" hidden>

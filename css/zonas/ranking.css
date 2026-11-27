@@ -1,6 +1,6 @@
 /* Ranking semanal estilo Oricon: números grandes de revista, flechas y NEW */
 .rk-cabeza { position: relative; text-align: center; padding: 34px 16px 18px; }
-.rk-sello { display: inline-block; margin: 0 0 6px; padding: 3px 12px; font: 800 1rem var(--japones); color: #0a0c0d; background: #ff4f9a; transform: rotate(-3deg); box-shadow: 3px 3px 0 #000; }
+.rk-sello { display: inline-block; margin: 0 0 6px; padding: 3px 12px; font: 800 1rem var(--japones); color: var(--texto); background: var(--sangre); transform: rotate(-3deg); box-shadow: 3px 3px 0 #000; }
 .rk-cabeza h1 { margin: 0; font-size: clamp(2.6rem, 8vw, 5.2rem); line-height: 1; text-shadow: 0 0 24px rgba(127, 214, 208, 0.35); }
 .rk-cabeza h1 span { font-family: Impact, 'Arial Black', sans-serif; font-style: italic; letter-spacing: 0.02em;
   background: linear-gradient(180deg, #fff 0%, #cfd6e6 45%, #7c8aa6 55%, #e9eef8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px #2b3240; }
@@ -21,7 +21,7 @@
 .rk-sube { color: #8ff0a4; }
 .rk-baja { color: #ff8297; }
 .rk-igual { color: var(--texto-tenue); }
-.rk-nuevo { color: #0a0c0d; background: #ff4f9a; transform: rotate(-6deg); box-shadow: 2px 2px 0 #000; letter-spacing: 0.06em; }
+.rk-nuevo { color: var(--texto); background: var(--sangre); transform: rotate(-6deg); box-shadow: 2px 2px 0 #000; letter-spacing: 0.06em; }
 .rk-cancion { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--texto); text-decoration: none; }
 .rk-cancion .funda { --w: 52px; }
 .rk-top .rk-cancion .funda { --w: 66px; }

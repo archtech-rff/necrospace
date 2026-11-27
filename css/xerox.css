@@ -354,3 +354,11 @@ body.modo-llamada > :not(.llamada):not(.mini-sala):not(.navegacion-llamada):not(
   .llamada-mini .llamada-caja { width: 220px; }
 }
 @media (prefers-reduced-motion: reduce) { .mini-luz { animation: none; } }
+
+/* Pie compacto: una sola franja delgada */
+#pie { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 14px; padding: 8px 20px 10px 64px; font-size: 0.8rem; }
+#pie p { margin: 0; }
+#pie .pie-lema { font-size: 1rem; text-shadow: 1px 1px 0 #000; }
+#pie .pie-enlaces a { color: var(--texto-tenue); }
+#pie .pie-enlaces a:hover { color: var(--texto); }
+@media (max-width: 900px) { #pie { padding-left: 14px; padding-right: 14px; } }

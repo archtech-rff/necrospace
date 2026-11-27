@@ -13,10 +13,13 @@ try {
 } catch (ErrorSupabase) {
     $filas = sb_leer('usuarios', ['select' => 'username,creado_en,perfiles(' . $campos . ')', 'order' => 'creado_en.desc', 'limit' => 200]);   // sin 08_marcos.sql
 }
+// estado tipo MSN (19_msn_y_ranking.sql); si falta, no se muestra
+$estados = [];
+try { foreach (sb_leer('usuarios', ['select' => 'username,perfiles(estado)', 'limit' => 200]) as $f) $estados[$f['username']] = (string) (($f['perfiles'][0] ?? $f['perfiles'] ?? [])['estado'] ?? ''); } catch (ErrorSupabase) {}
 $gente = [];
 foreach ($filas as $f) {
     $p = $f['perfiles'][0] ?? $f['perfiles'] ?? [];
-    $gente[] = $p + ['username' => $f['username'], 'creado_en' => $f['creado_en']];
+    $gente[] = $p + ['username' => $f['username'], 'creado_en' => $f['creado_en'], 'estado' => $estados[$f['username']] ?? ''];
 }
 $ciudades = array_values(array_unique(array_filter(array_map(fn($g) => trim($g['ciudad'] ?? ''), $gente))));
 sort($ciudades);
@@ -73,6 +76,7 @@ zona_cabeza('名鑑', 'Perfiles', 'La gente de la escena: busca por nombre, band
 <?php if (($g['banda_favorita'] ?? '') !== ''): ?><span class="cheki-dato">♪ <?= e($g['banda_favorita']) ?></span><?php endif ?>
 <?php if (($g['honmei'] ?? '') !== ''): ?><span class="cheki-dato"><span lang="ja">最愛</span> <?= e($g['honmei']) ?></span><?php endif ?>
 <?php if (($g['ciudad'] ?? '') !== ''): ?><span class="cheki-dato">✝ <?= e($g['ciudad']) ?></span><?php endif ?>
+<?php if (($g['estado'] ?? '') !== ''): ?><span class="msn-estado cheki-estado"><?= e(mb_strimwidth($g['estado'], 0, 60, '…')) ?></span><?php endif ?>
 <?php if (($g['epitafio'] ?? '') !== ''): ?><span class="cheki-nota">“<?= e(mb_strimwidth($g['epitafio'], 0, 70, '…')) ?>”</span><?php endif ?>
 <img class="cheki-sticker" src="assets/stickers/<?= $sticker ?>.svg" alt="" width="44" height="44" loading="lazy">
 </a>

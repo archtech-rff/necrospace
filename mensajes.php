@@ -48,6 +48,20 @@ if (es_post() && campo('accion') === 'enviar' && $con) {
 }
 
 $bandeja = sb_rpc('mis_conversaciones') ?? [];
+// Como en MSN: quién está en línea y su estado ("♪ Escuchando…"). Si la base aún no
+// tiene 16 o 19, simplemente no se muestra.
+$msn = [];
+if ($bandeja) {
+    $lista = implode(',', array_map(fn($b) => '"' . str_replace('"', '', $b['username']) . '"', $bandeja));
+    try {
+        foreach (sb_leer('usuarios', ['select' => 'username,visto_en,perfiles(estado)', 'username' => 'in.(' . $lista . ')']) as $u) {
+            $per = $u['perfiles'][0] ?? $u['perfiles'] ?? [];
+            $msn[$u['username']] = ['linea' => !empty($u['visto_en']) && strtotime($u['visto_en']) > time() - 300, 'estado' => (string) ($per['estado'] ?? '')];
+        }
+    } catch (ErrorSupabase) {}
+}
+const ZUMBIDO = '[zumbido]';
+const KAOMOJIS = ['(◕‿◕)', '(╥﹏╥)', '(｡•́︿•̀｡)', '(≧▽≦)', '(＾▽＾)', '(っ˘ω˘ς)', '(ง •̀_•́)ง', '(¬‿¬)', '(⊙_⊙)', '(╯°□°）╯︵ ┻━┻', 'ʕ•ᴥ•ʔ', '(=^･ω･^=)', '♡(˃͈ દ ˂͈ ༶ )', '(*˘︶˘*).｡*♡', '✧･ﾟ: *✧･ﾟ:*', '†', '☆彡', '✟', '⛧', '♰', '☾', '✿', '♪♫', '★☆'];
 $actual = null;
 $mensajes = [];
 $anuncio = null;
@@ -72,8 +86,9 @@ zona_cabeza('手紙', 'Mensajes', 'Conversaciones privadas: para cerrar un trato
 <?php foreach ($bandeja as $b): $p = ['username' => $b['username'], 'nombre_visible' => $b['nombre_visible'], 'avatar_path' => $b['avatar_path']]; ?>
 <a class="buzon-item<?= (int) $b['id'] === $con ? ' activo' : '' ?><?= $b['sin_leer'] ? ' sin-leer' : '' ?>" href="mensajes.php?con=<?= (int) $b['id'] ?>#escribir"<?= (int) $b['id'] === $con ? ' aria-current="page"' : '' ?>>
 <?= retrato($p, 'retrato-chico') ?>
-<span class="buzon-texto"><strong><?= e($b['nombre_visible'] ?? $b['username']) ?></strong>
-<span class="tenue"><?= $b['ultimo'] !== null ? ($b['ultimo_mio'] ? 'Tú: ' : '') . e(mb_strimwidth($b['ultimo'], 0, 46, '…')) : 'Sin mensajes todavía' ?></span></span>
+<span class="buzon-texto"><strong><?php if (isset($msn[$b['username']])): ?><span class="msn-punto<?= $msn[$b['username']]['linea'] ? ' en-linea-msn' : '' ?>" title="<?= $msn[$b['username']]['linea'] ? 'En línea' : 'Desconectado' ?>"></span><?php endif ?><?= e($b['nombre_visible'] ?? $b['username']) ?></strong>
+<?php if (($msn[$b['username']]['estado'] ?? '') !== ''): ?><span class="msn-estado"><?= e($msn[$b['username']]['estado']) ?></span><?php endif ?>
+<span class="tenue"><?= $b['ultimo'] !== null ? ($b['ultimo_mio'] ? 'Tú: ' : '') . e($b['ultimo'] === ZUMBIDO ? '📳 ¡Zumbido!' : mb_strimwidth($b['ultimo'], 0, 46, '…')) : 'Sin mensajes todavía' ?></span></span>
 <span class="buzon-meta"><span class="tenue"><?= fecha_relativa($b['ultimo_en']) ?></span><?php if ($b['sin_leer']): ?><span class="insignia-num"><?= (int) $b['sin_leer'] ?></span><?php endif ?></span>
 </a>
 <?php endforeach ?>
@@ -88,8 +103,9 @@ zona_cabeza('手紙', 'Mensajes', 'Conversaciones privadas: para cerrar un trato
 <header class="conversacion-cabeza">
 <a class="volver-buzon" href="mensajes.php" aria-label="Volver a la bandeja">←</a>
 <?= retrato($otro, 'retrato-chico') ?>
-<p><?= enlace_cripta($otro) ?><br><span class="tenue">@<?= e($actual['username']) ?></span></p>
+<p><?= enlace_cripta($otro) ?><br><span class="tenue">@<?= e($actual['username']) ?><?= ($msn[$actual['username']]['estado'] ?? '') !== '' ? ' · ' . e($msn[$actual['username']]['estado']) : '' ?></span></p>
 <span class="conversacion-llamar">
+<button type="button" class="boton-icono" data-zumbido title="Mandar un zumbido (como en MSN)" aria-label="Mandar un zumbido">📳</button>
 <button type="button" class="boton-icono" data-llamar="<?= $con ?>" data-video="0" data-nombre="<?= e($actual['nombre_visible'] ?? $actual['username']) ?>" data-avatar="<?= e(url_publica($actual['avatar_path']) ?? '') ?>" title="Llamar" aria-label="Llamar a <?= e($actual['nombre_visible'] ?? $actual['username']) ?>">☏</button>
 <button type="button" class="boton-icono" data-llamar="<?= $con ?>" data-video="1" data-nombre="<?= e($actual['nombre_visible'] ?? $actual['username']) ?>" data-avatar="<?= e(url_publica($actual['avatar_path']) ?? '') ?>" title="Videollamada" aria-label="Videollamada con <?= e($actual['nombre_visible'] ?? $actual['username']) ?>">◉</button>
 </span>
@@ -100,7 +116,7 @@ zona_cabeza('手紙', 'Mensajes', 'Conversaciones privadas: para cerrar un trato
 <ol class="burbujas" id="burbujas" data-emojis="<?= e(implode(',', EMOJIS)) ?>" data-con="<?= $con ?>" data-yo="<?= e($yo['id']) ?>" data-ultimo="<?= $mensajes ? (int) end($mensajes)['id'] : 0 ?>">
 <?php if (!$mensajes): ?><li class="burbujas-vacio tenue">Escribe el primer mensaje.</li><?php endif ?>
 <?php foreach ($mensajes as $m): $mio = $m['autor_id'] === $yo['id']; ?>
-<li class="burbuja<?= $mio ? ' mia' : '' ?>" data-id="<?= (int) $m['id'] ?>"><p><?= con_emojis(parrafos($m['contenido'])) ?></p><time datetime="<?= e($m['creado_en']) ?>"><?= fecha_relativa($m['creado_en']) ?><?= $mio && $m['leido_en'] ? ' · visto' : '' ?></time></li>
+<li class="burbuja<?= $mio ? ' mia' : '' ?><?= $m['contenido'] === ZUMBIDO ? ' zumbido' : '' ?>" data-id="<?= (int) $m['id'] ?>"><p><?= $m['contenido'] === ZUMBIDO ? ($mio ? '📳 Mandaste un zumbido' : '📳 ¡Te mandó un zumbido!') : con_emojis(parrafos($m['contenido'])) ?></p><time datetime="<?= e($m['creado_en']) ?>"><?= fecha_relativa($m['creado_en']) ?><?= $mio && $m['leido_en'] ? ' · visto' : '' ?></time></li>
 <?php endforeach ?>
 </ol>
 <form method="post" action="<?= e($aqui) ?>" class="escribir" id="escribir">
@@ -109,6 +125,9 @@ zona_cabeza('手紙', 'Mensajes', 'Conversaciones privadas: para cerrar un trato
 <textarea id="msj" name="contenido" rows="1" maxlength="2000" required placeholder="Escribe un mensaje…" autocomplete="off"></textarea>
 <details class="emojis-caja"><summary aria-label="Emojis" title="Emojis">☺</summary>
 <div class="emojis-lista"><?php foreach (EMOJIS as $em): ?><button type="button" class="emoji-boton" data-emoji=":<?= $em ?>:" title=":<?= $em ?>:"><img src="assets/emojis/<?= $em ?>.webp" alt=":<?= $em ?>:" width="48" height="48" loading="lazy"></button><?php endforeach ?></div>
+</details>
+<details class="emojis-caja kaomoji-caja"><summary aria-label="Kaomoji y símbolos" title="Kaomoji y símbolos">(◕‿◕)</summary>
+<div class="kaomoji-lista"><?php foreach (KAOMOJIS as $k): ?><button type="button" class="emoji-boton kaomoji" data-emoji="<?= e($k) ?>"><?= e($k) ?></button><?php endforeach ?></div>
 </details>
 <button type="submit" class="boton">Enviar</button>
 </form>

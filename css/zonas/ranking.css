@@ -1,0 +1,39 @@
+/* Ranking semanal estilo Oricon: números grandes de revista, flechas y NEW */
+.rk-cabeza { position: relative; text-align: center; padding: 34px 16px 18px; }
+.rk-sello { display: inline-block; margin: 0 0 6px; padding: 3px 12px; font: 800 1rem var(--japones); color: #0a0c0d; background: #ff4f9a; transform: rotate(-3deg); box-shadow: 3px 3px 0 #000; }
+.rk-cabeza h1 { margin: 0; font-size: clamp(2.6rem, 8vw, 5.2rem); line-height: 1; text-shadow: 0 0 24px rgba(127, 214, 208, 0.35); }
+.rk-cabeza h1 span { font-family: Impact, 'Arial Black', sans-serif; font-style: italic; letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fff 0%, #cfd6e6 45%, #7c8aa6 55%, #e9eef8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px #2b3240; }
+.rk-semana { color: var(--texto-tenue); letter-spacing: 0.08em; }
+
+.rk-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rk-fila { display: grid; grid-template-columns: 64px 58px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px 8px 6px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), transparent 70%); border-left: 3px solid var(--borde); }
+.rk-puesto { font: italic 900 2.4rem/1 Impact, 'Arial Black', sans-serif; text-align: center; color: #e8e2d2; text-shadow: 3px 3px 0 #000; }
+.rk-top { border-left-color: transparent; padding-top: 12px; padding-bottom: 12px; }
+.rk-1 { background: linear-gradient(90deg, rgba(255, 215, 90, 0.18), transparent 75%); border-left-color: #ffd75a; }
+.rk-2 { background: linear-gradient(90deg, rgba(210, 220, 235, 0.15), transparent 75%); border-left-color: #cfd8e6; }
+.rk-3 { background: linear-gradient(90deg, rgba(214, 140, 90, 0.15), transparent 75%); border-left-color: #d68c5a; }
+.rk-1 .rk-puesto { font-size: 3.2rem; color: #ffd75a; }
+.rk-2 .rk-puesto { font-size: 2.9rem; color: #dfe6f2; }
+.rk-3 .rk-puesto { font-size: 2.7rem; color: #e3a37a; }
+.rk-mov { justify-self: center; font: 800 0.85rem/1 var(--texto-fuente); padding: 4px 6px; white-space: nowrap; }
+.rk-sube { color: #8ff0a4; }
+.rk-baja { color: #ff8297; }
+.rk-igual { color: var(--texto-tenue); }
+.rk-nuevo { color: #0a0c0d; background: #ff4f9a; transform: rotate(-6deg); box-shadow: 2px 2px 0 #000; letter-spacing: 0.06em; }
+.rk-cancion { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--texto); text-decoration: none; }
+.rk-cancion .funda { --w: 52px; }
+.rk-top .rk-cancion .funda { --w: 66px; }
+.rk-texto { display: grid; min-width: 0; }
+.rk-texto strong { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-texto span { color: var(--texto-tenue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-datos { text-align: right; font-size: 0.85rem; line-height: 1.35; }
+.rk-datos b { font-size: 1.1rem; color: #ff8fbf; }
+.rk-nota { margin-top: 12px; }
+@media (max-width: 640px) {
+  .rk-fila { grid-template-columns: 44px 44px minmax(0, 1fr); }
+  .rk-puesto { font-size: 1.8rem; }
+  .rk-1 .rk-puesto, .rk-2 .rk-puesto, .rk-3 .rk-puesto { font-size: 2.2rem; }
+  .rk-datos { grid-column: 3; text-align: left; }
+}

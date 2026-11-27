@@ -221,3 +221,9 @@
   body[data-zona='mensajes'] .escribir { flex: none; padding: 8px 10px; gap: 8px; }
   body[data-zona='mensajes'] .conversacion-anuncio { flex: none; }
 }
+.kaomoji-caja summary { width: auto; padding: 0 8px; font-size: 0.85rem; }
+.kaomoji-lista { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; width: min(330px, 86vw); padding: 8px; background: var(--superficie); border: 1px solid var(--hueso); box-shadow: 5px 5px 0 #000; }
+.puri-invitacion { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 12px 16px; color: #111; text-decoration: none; border: 2px solid #fff; border-radius: 14px;
+  background: linear-gradient(110deg, #ffb3d9, #c9b3ff 50%, #b3f0ff); box-shadow: 0 0 0 2px #000, 5px 5px 0 #000; }
+.puri-invitacion > span:first-child { font: 800 1.8rem var(--japones); color: #d4247a; text-shadow: 2px 2px 0 #fff; }
+.puri-invitacion:hover { transform: translate(-1px, -1px); box-shadow: 0 0 0 2px #000, 7px 7px 0 #000; }

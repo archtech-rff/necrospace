@@ -111,6 +111,7 @@ try {
     // la base aún no tiene 08_marcos.sql: sin marco
     $escena = sb_uno('perfiles', ['select' => 'honmei,banda_favorita,ciudad', 'usuario_id' => 'eq.' . $usuario['id']]) ?? [];
 }
+try { $escena += sb_uno('perfiles', ['select' => 'estado', 'usuario_id' => 'eq.' . $usuario['id']]) ?? []; } catch (ErrorSupabase) {}
 $vaA = array_values(array_filter(array_map(fn($a) => $a['eventos'],
     sb_leer('asistencias', ['select' => 'tipo,eventos!asistencias_evento_id_fkey(id,banda,fecha,ciudad,estado)', 'usuario_id' => 'eq.' . $usuario['id'], 'tipo' => 'eq.voy', 'limit' => 20])),
     fn($e) => $e && $e['estado'] === 'aprobado' && $e['fecha'] >= hoy_mx()));
@@ -140,6 +141,7 @@ $siguiendo = (int) $cripta['seguidores'];
 <div>
 <h1 class="cripta-nombre"><?= e($nombre) ?></h1>
 <p class="perfil-usuario">@<?= e($usuario['username']) ?></p>
+<?php if (($escena['estado'] ?? '') !== ''): ?><p class="msn-estado perfil-estado"><?= e($escena['estado']) ?></p><?php endif ?>
 <?php if ($perfil['epitafio'] !== ''): ?><p class="epitafio">“<?= e($perfil['epitafio']) ?>”</p><?php endif ?>
 </div>
 </div>

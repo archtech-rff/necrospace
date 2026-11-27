@@ -4,6 +4,7 @@
 // El archivo se sigue llamando cementerio.php para no romper enlaces viejos.
 require __DIR__ . '/inc/vista.php';
 require __DIR__ . '/inc/musica.php';
+require __DIR__ . '/inc/ranking.php';
 
 $yo = yo();
 
@@ -42,7 +43,7 @@ $buscaArtista = mb_substr(trim((string) ($_GET['a'] ?? '')), 0, 60);
 try { $artistas = $buscaArtista !== '' ? deezer_buscar_artistas($buscaArtista, 10) : []; } catch (Throwable) { $artistas = []; }
 $resultados = $busqueda !== '' && $yo ? deezer_buscar($busqueda) : [];
 
-cabecera('Música', 'cementerio', ['portada', 'zonas', 'cementerio', 'escenario', 'musica']);
+cabecera('Música', 'cementerio', ['portada', 'zonas', 'cementerio', 'escenario', 'musica', 'ranking']);
 // En la escena flotan hasta doce: las que tienen más flores.
 $destacadas = $canciones;
 usort($destacadas, fn($a, $b) => $b['flores_count'] <=> $a['flores_count']);
@@ -55,6 +56,16 @@ escena_capas('音楽', 'Música', 'Aquí las canciones no se entierran: se invoc
 <span class="invitacion-texto"><strong>¿Eres artista y quieres compartir tus proyectos?</strong><span>Sube tus demos, ensayos y rolas al Escenario: la escena te escucha.</span></span>
 <span class="invitacion-flecha">Ir al Escenario</span>
 </a>
+<?php $top = ranking_semanal(5); if ($top): ?>
+<section class="marco rk-marco rk-mini" data-sombra id="ranking">
+<h2 class="marco-titulo">Ranking semanal <span lang="ja">週間</span></h2>
+<div class="marco-cuerpo">
+<ol class="rk-lista"><?php foreach ($top as $r) echo ranking_fila($r); ?></ol>
+<p><a class="boton boton-chico" href="ranking.php">Ver el ranking completo</a></p>
+</div>
+</section>
+<?php endif ?>
+
 <section class="marco explorar" data-sombra id="explorar">
 <h2 class="marco-titulo">Explorar música</h2>
 <div class="marco-cuerpo">

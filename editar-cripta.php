@@ -33,6 +33,10 @@ if (es_post()) {
                 }
                 if (!$guardado) throw new ErrorSupabase('No se pudo guardar tu perfil.');
 
+                // estado tipo MSN (columna de 19_msn_y_ranking.sql; si falta, se ignora)
+                if (isset($_POST['estado'])) {
+                    try { sb_actualizar('perfiles', ['usuario_id' => 'eq.' . $yo['id']], ['estado' => mb_substr(campo('estado'), 0, 80)]); } catch (ErrorSupabase) {}
+                }
                 $nuevo = mb_strtolower(campo('username'));
                 if ($nuevo !== '' && $nuevo !== $yo['username']) sb_rpc('cambiar_username', ['p_username' => $nuevo]);
             }, 'Cambios guardados.');
@@ -72,7 +76,8 @@ try {
 } catch (ErrorSupabase) {
     $perfil += sb_uno('perfiles', ['select' => 'honmei,banda_favorita,ciudad', 'usuario_id' => 'eq.' . $yo['id']]) ?? [];   // sin 08_marcos.sql
 }
-$perfil += ['honmei' => '', 'banda_favorita' => '', 'ciudad' => '', 'marco' => ''];
+try { $perfil += sb_uno('perfiles', ['select' => 'estado', 'usuario_id' => 'eq.' . $yo['id']]) ?? []; } catch (ErrorSupabase) {}
+$perfil += ['honmei' => '', 'banda_favorita' => '', 'ciudad' => '', 'marco' => '', 'estado' => ''];
 $amigos = sb_leer('amistades', [
     'select' => 'en_top,amigo_id,amigo:usuarios!amistades_amigo_id_fkey(username,perfiles(nombre_visible,avatar_path))',
     'usuario_id' => 'eq.' . $yo['id'],
@@ -120,6 +125,7 @@ zona_cabeza('名鑑', 'Editar mi perfil', 'Tus datos, tu retrato con su marco, t
 <div class="campo"><label for="ed-banda">Tu banda favorita</label><input type="text" id="ed-banda" name="banda_favorita" maxlength="80" value="<?= e($perfil['banda_favorita']) ?>" placeholder="Plastic Tree"></div>
 <div class="campo"><label for="ed-honmei">Tu honmei <span class="tenue">(tu integrante favorito)</span></label><input type="text" id="ed-honmei" name="honmei" maxlength="80" value="<?= e($perfil['honmei']) ?>" placeholder="Ryutaro"></div>
 </div>
+<div class="campo"><label for="ed-estado">Estado <span class="tenue">(como en MSN: sale junto a tu nombre en Mensajes, Perfiles y tu perfil)</span></label><div class="clave-fila"><input type="text" id="ed-estado" name="estado" maxlength="80" value="<?= e($perfil['estado']) ?>" placeholder="♪ Escuchando: Plastic Tree – Sanbika"><button type="button" class="boton boton-fantasma boton-chico" data-estado-cancion="<?= e(!empty($perfil['cancion']) ? '♪ Escuchando: ' . $perfil['cancion']['artista'] . ' – ' . $perfil['cancion']['titulo'] : '') ?>"<?= empty($perfil['cancion']) ? ' hidden' : '' ?>>♪ Mi canción</button></div></div>
 <div class="campo"><label for="ed-ciudad">Tu ciudad <span class="tenue">(para encontrar gente que va a los mismos lives)</span></label><input type="text" id="ed-ciudad" name="ciudad" maxlength="60" value="<?= e($perfil['ciudad']) ?>" placeholder="Ciudad de México"></div>
 <div class="campo"><label for="ed-bio">Sobre mí</label><textarea id="ed-bio" name="bio" rows="5" maxlength="2000"><?= e($perfil['bio']) ?></textarea></div>
 <div class="campo"><label for="ed-avatar">Retrato (PNG, JPG, WEBP o GIF, máximo 2 MB)</label><div class="fila"><div class="vista" id="vista-avatar"><?= $avatar ? '<img src="' . e($avatar) . '" alt="">' : '<span class="tenue">Sin imagen</span>' ?></div><input type="file" id="ed-avatar" name="avatar" data-vista="vista-avatar" accept="image/png,image/jpeg,image/webp,image/gif"></div></div>

@@ -12,15 +12,15 @@ Proyecto de Portales Web de **Edward Reyes** y **Yoel Moreno**.
 | **Comunidad** 集会 | Feed: publicaciones con imagen, flores (likes), respuestas y actividad de toda la ciudad o de quien sigues. |
 | **Perfiles** 名鑑 | Directorio en collage (chekis) con búsqueda por nombre, banda, honmei y ciudad. Cada perfil se edita fácil o **con HTML/CSS propio, como MySpace** (filtrado por seguridad), con muro, Top 8 y canción. |
 | **Conciertos** 公演 | Planeta 3D con más de 100 fechas reales, botones por banda, filtros por región y país, **buscador en internet** (Ticketmaster y MusicBrainz) que agrega fechas nuevas al mapa, "Voy / Me interesa" y charla por evento. |
-| **Música** 音楽 | Explorar: listas de éxitos, artistas de la escena y **página de cada artista** (lo más escuchado con muestra, discografía, parecidos y sus conciertos). Invoca canciones con una reseña y déjales flores. |
+| **Música** 音楽 | Explorar: listas de éxitos, artistas de la escena y **página de cada artista** (lo más escuchado con muestra, discografía, parecidos y sus conciertos). Invoca canciones con una reseña y déjales flores. **Ranking semanal estilo Oricon** con flechas ↑↓ y NEW. |
 | **Escenario** 舞台 | Artistas de la comunidad suben sus propias grabaciones (subida directa a Supabase Storage con URL firmada) y cualquiera las escucha. |
 | **Foro** 掲示板 | Libro que se hojea sin recargar, por capítulos, con hilos y respuestas. |
 | **Mercado** 市場 | Calle de puestos que cada vendedor decora; productos por categoría. Bazar de fans gratis (vendo / cambio / busco). Suscripción de vendedor y paquetes de óbolos con **pago de prueba**. |
-| **Galería** 写真 | Muro de fotos: outfits, cheki, lives y fanart. |
+| **Galería** 写真 | Muro de fotos: outfits, cheki, lives y fanart, y **cabina de purikura** (cámara o foto, marcos vkei, filtros, stickers y letras) que cuelga la foto aquí o la pone de perfil. |
 | **Temas** 装飾 | Temas, insignias y velas con óbolos, y **stickers creados por la comunidad** (gratis). |
 | **Biblioteca** 書庫 | Busca libros (Open Library), arma tu estante (quiero / leyendo / leído) y mira qué lee la escena. |
 | **Susurros** 囁き | Frases de la gente flotando por la pantalla; se agarran para leerlas y se avientan. |
-| **Mensajes** 手紙 | Chat privado en vivo con emojis propios, **llamadas de voz y videollamadas** (WebRTC) que siguen en una ventanita mientras navegas. |
+| **Mensajes** 手紙 | Chat privado en vivo con emojis propios, **llamadas de voz y videollamadas** (WebRTC) que siguen en una ventanita mientras navegas. Como MSN: **zumbido**, avisos de mensajes nuevos en cualquier página, kaomoji y **estado** ("♪ Escuchando…"). |
 | **Salas de voz** 声 | Salas creadas por usuarios para platicar, escuchar música, jugar o estudiar juntos (hasta 8 personas). |
 | **Mi cuenta** 鍵 | Sesión activa, último acceso, cambio de contraseña, **recuperar contraseña por correo**, cerrar sesión en todos lados, avisos de moderación y **borrar mi cuenta**. Captcha propio al entrar y registrarse. **Aviso de privacidad** y **términos de uso**. |
 | **Administración** 番人 | Usuarios con quién está en línea y cuántos reportes tiene; **mini perfil** para editar, dar óbolos, avisar, silenciar, banear o borrar; reportes, eventos, puestos, bitácora **gráficas de actividad** y pestaña **Base de datos** (tablas y consola SQL de solo lectura). |
@@ -40,7 +40,7 @@ Pasos completos en `docs/PASOS.md`. En corto:
 - `css/base.css` colores y letras · `css/componentes.css` piezas · `css/luz.css` luz y sombras · `css/ambiente.css` materiales y movimiento de todo el sitio · `css/zonas/` lo de cada zona.
 - `assets/texturas/` piedra, papel, cuero, madera y terciopelo (generadas, sin fotos).
 - `js/escena.js` el cementerio 3D de la portada · `js/mundos.js` piezas 3D compartidas · `js/mundos/<zona>.js` la escena de cada zona · `js/luz.js` motor de luz · `js/extras.js` pétalos y fase de la luna · `js/codigo.js` filtro del HTML y CSS que escriben los usuarios · `js/pagina.js` detalles de todas las páginas · `js/ambiente.js` partículas de cada zona · `js/grimorio.js` pasar las hojas del libro.
-- `supabase/`: los SQL de la base, del `01` al `18` en orden (`16` panel de admin, `17` más conciertos, `18` gráficas y borrar mi cuenta) (tablas con RLS, funciones y contenido demo).
+- `supabase/`: los SQL de la base, del `01` al `19` en orden (`16` panel de admin, `17` más conciertos, `18` gráficas y borrar mi cuenta, `19` estado MSN y ranking) (tablas con RLS, funciones y contenido demo).
 - `tests/`: pruebas automáticas (ver abajo) · `.github/workflows/pruebas.yml`: GitHub las corre solas en cada push.
 
 ## Cómo se reparte el trabajo

@@ -175,3 +175,5 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; padding
   .cheki-grande { grid-column: span 1; } .cheki-grande .cheki-nombre { font-size: 1.4rem; }
   .cheki-nombre { font-size: 1.2rem; }
 }
+.perfil-estado { font-size: 1rem; margin: 4px 0 0; }
+.cheki-estado { color: #2f6f78; font-size: 0.78rem; }

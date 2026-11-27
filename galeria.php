@@ -35,6 +35,7 @@ zona_cabeza('写真', 'Galería', 'Tu outfit del live, tus cheki, tu maquillaje 
 <section class="marco galeria-subir" id="subir">
 <h2 class="marco-titulo">Colgar una foto</h2>
 <div class="marco-cuerpo">
+<a class="puri-invitacion" href="purikura.php"><span lang="ja">プリ</span><span><strong>Cabina de purikura</strong><br>Tómate una foto con marco vkei, stickers y brillitos, y cuélgala aquí.</span></a>
 <?php if ($yo): ?>
 <form method="post" action="galeria.php" enctype="multipart/form-data" class="formulario galeria-form">
 <?= campo_sello() ?><input type="hidden" name="accion" value="subir">

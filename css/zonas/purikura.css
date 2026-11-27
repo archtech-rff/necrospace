@@ -1,0 +1,27 @@
+/* Cabina de purikura */
+.purikura { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 24px; align-items: start; transition: filter 0.2s; }
+.purikura.flash { filter: brightness(3); }
+.puri-cabina { position: sticky; top: 90px; display: grid; gap: 12px; }
+.puri-pantalla { position: relative; padding: 14px; background: linear-gradient(160deg, #ff9fd0, #b388ff 45%, #7fd6d0); border: 3px solid #fff; border-radius: 18px; box-shadow: 0 0 0 3px #000, 8px 8px 0 #000; }
+.puri-pantalla canvas { display: block; width: 100%; height: auto; border-radius: 8px; background: #16181b; touch-action: none; cursor: grab; }
+.puri-cuenta { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; font: italic 900 9rem/1 Impact, 'Arial Black', sans-serif; color: #fff; -webkit-text-stroke: 4px #ff4f9a; text-shadow: 6px 6px 0 #000; }
+.puri-cuenta:empty { display: none; }
+.puri-acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.puri-panel { display: grid; gap: 16px; }
+.puri-opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.puri-opciones button, .puri-sellos button { padding: 6px 12px; font: inherit; font-size: 0.9rem; color: var(--texto); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--borde); border-radius: 999px; cursor: pointer; }
+.puri-opciones button[aria-pressed='true'] { color: #111; background: linear-gradient(90deg, #ffb3d9, #b3f0ff); border-color: #fff; }
+.puri-stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; max-height: 200px; overflow: auto; margin-bottom: 10px; }
+.puri-stickers button { display: grid; place-items: center; padding: 4px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--borde); border-radius: 8px; cursor: pointer; }
+.puri-stickers button:hover { background: rgba(255, 191, 223, 0.2); }
+.puri-stickers img { width: 44px; height: 44px; object-fit: contain; }
+.puri-sellos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.puri-sellos button { font-family: var(--japones); font-weight: 800; }
+.puri-texto { align-items: center; gap: 8px; margin-bottom: 10px; }
+.puri-texto input[type='text'] { flex: 1 1 160px; min-width: 0; }
+.puri-edicion { align-items: center; gap: 6px; margin-bottom: 10px; }
+.puri-guardar { display: grid; gap: 8px; }
+@media (max-width: 860px) {
+  .purikura { grid-template-columns: minmax(0, 1fr); }
+  .puri-cabina { position: static; }
+}

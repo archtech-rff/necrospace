@@ -2,6 +2,7 @@
 // enviar es instantáneo: la burbuja aparece al momento y se confirma en segundo plano;
 // Enter envía y Mayús+Enter hace salto de línea. Los textos entran como texto, nunca como HTML.
 import { el } from './dom.js';
+import { zumbar, ZUMBIDO } from './msn.js';
 
 let reloj = 0;
 
@@ -53,9 +54,12 @@ async function traer(lista) {
       const provisional = m.mio && [...lista.querySelectorAll('.burbuja.enviando, .burbuja.enviada:not([data-id])')].find((b) => b.dataset.texto.trim() === m.contenido.trim());
       if (provisional) { provisional.dataset.id = m.id; provisional.classList.remove('enviando'); lista.dataset.ultimo = Math.max(+lista.dataset.ultimo, m.id); continue; }
       lista.querySelector('.burbujas-vacio')?.remove();
+      const esZumbido = m.contenido === ZUMBIDO;
       const p = el('p');
-      m.contenido.split('\n').forEach((linea, i) => { if (i) p.append(el('br')); conEmojis(p, linea, lista); });
-      lista.append(el('li', { class: 'burbuja nueva' + (m.mio ? ' mia' : ''), 'data-id': m.id }, p, el('time', { datetime: m.creado_en }, 'ahora')));
+      if (esZumbido) p.append(m.mio ? '📳 Mandaste un zumbido' : '📳 ¡Te mandó un zumbido!');
+      else m.contenido.split('\n').forEach((linea, i) => { if (i) p.append(el('br')); conEmojis(p, linea, lista); });
+      lista.append(el('li', { class: 'burbuja nueva' + (m.mio ? ' mia' : '') + (esZumbido ? ' zumbido' : ''), 'data-id': m.id }, p, el('time', { datetime: m.creado_en }, 'ahora')));
+      if (esZumbido && !m.mio) zumbar(lista.closest('.conversacion') || document.body);
       lista.dataset.ultimo = Math.max(+lista.dataset.ultimo, m.id);
     }
     if (mensajes.length && abajo) lista.scrollTop = lista.scrollHeight;
@@ -97,7 +101,8 @@ document.addEventListener('click', (e) => {
 function burbuja(lista, texto, clase) {
   lista.querySelector('.burbujas-vacio')?.remove();
   const p = el('p');
-  texto.split('\n').forEach((linea, i) => { if (i) p.append(el('br')); conEmojis(p, linea, lista); });
+  if (texto === ZUMBIDO) { p.append('📳 Mandaste un zumbido'); clase += ' zumbido'; }
+  else texto.split('\n').forEach((linea, i) => { if (i) p.append(el('br')); conEmojis(p, linea, lista); });
   const t = el('time', {}, 'enviando…');
   const b = el('li', { class: 'burbuja mia nueva ' + clase }, p, t);
   b.dataset.texto = texto;
@@ -136,3 +141,20 @@ addEventListener('submit', async (e) => {
     b.addEventListener('click', () => { b.remove(); campo.value = texto; form.requestSubmit(); }, { once: true });
   }
 }, true);
+
+// Zumbido: se manda como un mensaje especial; a la otra persona le tiembla la ventana.
+let ultimoZumbido = 0;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-zumbido]');
+  if (!b) return;
+  const form = document.getElementById('escribir');
+  const campo = document.getElementById('msj');
+  if (!form || !campo) return;
+  if (Date.now() - ultimoZumbido < 10000) { b.title = 'Espera unos segundos para otro zumbido'; return; }
+  ultimoZumbido = Date.now();
+  const antes = campo.value;
+  campo.value = ZUMBIDO;
+  form.requestSubmit();
+  campo.value = antes;
+  zumbar(document.querySelector('.conversacion') || document.body);
+});

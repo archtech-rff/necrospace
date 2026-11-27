@@ -362,3 +362,31 @@ body.modo-llamada > :not(.llamada):not(.mini-sala):not(.navegacion-llamada):not(
 #pie .pie-enlaces a { color: var(--texto-tenue); }
 #pie .pie-enlaces a:hover { color: var(--texto); }
 @media (max-width: 900px) { #pie { padding-left: 14px; padding-right: 14px; } }
+
+/* ── Como MSN: zumbido, avisos de mensajes y estado ─────────────────────── */
+@keyframes zumbido { 0%, 100% { transform: translate(0, 0); } 10% { transform: translate(-9px, 4px); } 20% { transform: translate(8px, -5px); } 30% { transform: translate(-7px, -4px); } 40% { transform: translate(9px, 5px); } 50% { transform: translate(-6px, 3px); } 60% { transform: translate(6px, -3px); } 70% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -2px); } 90% { transform: translate(-2px, 1px); } }
+.zumbando { animation: zumbido 0.8s linear; }
+.burbuja.zumbido { background: repeating-linear-gradient(45deg, #ffd84d 0 10px, #ffe98a 10px 20px) !important; color: #111 !important; font-weight: 700; }
+.burbuja.zumbido time { color: #333 !important; }
+
+.msn-avisos { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: grid; gap: 10px; width: min(300px, calc(100vw - 32px)); pointer-events: none; }
+.msn-aviso { pointer-events: auto; display: block; text-decoration: none; color: #13233f; border: 1px solid #3f6bb3; border-radius: 6px 6px 3px 3px; overflow: hidden;
+  background: linear-gradient(180deg, #f3f8ff 0%, #d7e6fb 100%); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); transform: translateY(140%); opacity: 0; transition: transform 0.45s cubic-bezier(.2, .9, .3, 1.2), opacity 0.3s; font-family: Tahoma, Verdana, 'Segoe UI', sans-serif; }
+.msn-aviso.visible { transform: none; opacity: 1; }
+.msn-barra { display: block; padding: 4px 8px; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(180deg, #5a8fe0, #2c5fb8); }
+.msn-logo { color: #ffb3d9; }
+.msn-cuerpo { display: flex; gap: 10px; align-items: center; padding: 10px; }
+.msn-cuerpo img, .msn-sin-foto { width: 48px; height: 48px; flex: none; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px #8fb2e8; display: grid; place-items: center; background: #b9cff2; font: 700 1.3rem Tahoma, sans-serif; }
+.msn-texto { font-size: 12px; line-height: 1.35; min-width: 0; }
+.msn-texto strong { color: #0b3a8a; }
+.msn-vista { display: block; margin-top: 2px; color: #333; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .msn-avisos { bottom: calc(70px + env(safe-area-inset-bottom)); } }
+
+.msn-punto { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #6b6f73; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4); vertical-align: 1px; }
+.msn-punto.en-linea-msn { background: #4cd964; box-shadow: 0 0 6px rgba(76, 217, 100, 0.7); }
+.msn-estado { display: block; font-size: 0.8rem; font-style: italic; color: #9ed8de; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.kaomoji-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; max-height: 220px; overflow: auto; }
+.kaomoji-lista .kaomoji { padding: 6px 4px; font: 0.95rem/1.2 system-ui, 'Segoe UI Symbol', sans-serif; white-space: nowrap; color: var(--texto); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--borde); cursor: pointer; }
+.kaomoji-lista .kaomoji:hover { background: var(--hueso); color: var(--tinta); }
+.kaomoji-caja summary { font-size: 0.85rem; white-space: nowrap; }

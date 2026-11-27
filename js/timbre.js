@@ -4,6 +4,7 @@
 // El audio va directo entre los dos navegadores (js/voz.js).
 import { el } from './dom.js';
 import { activarFlotante, desactivarFlotante } from './flotante.js';
+import './msn.js';   // avisos de mensajes nuevos, como MSN
 
 // Dentro del marco de navegación (cuando ya hay una llamada abierta) no se llama ni se contesta aquí.
 const enMarco = window.top !== window;

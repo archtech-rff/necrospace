@@ -51,3 +51,11 @@ if (css && html) {
       el('img', { src: s.url, alt: '' }))));
 }
 }
+
+// Estado tipo MSN: "♪ Mi canción" llena el estado con la canción del perfil.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-estado-cancion]');
+  if (!b) return;
+  const campo = document.getElementById('ed-estado');
+  if (campo) { campo.value = b.dataset.estadoCancion.slice(0, 80); campo.focus(); }
+});

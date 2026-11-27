@@ -132,4 +132,5 @@ body[data-zona='portada'] main { max-width: none; padding: 0 0 0 46px; }
 @media (min-width: 1600px) {
   .ventana-comunidad { left: 6%; top: 520px; }
   .ventana-perfiles { right: auto; left: 46%; top: 560px; }
+  .ventanas { min-height: 920px; }
 }

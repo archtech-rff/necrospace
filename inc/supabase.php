@@ -89,7 +89,10 @@ function sb_varios(array $peticiones): array
             return $error;
         }
     };
-    $multi = count($peticiones) > 1 && function_exists('curl_multi_init') ? @curl_multi_init() : false;
+    // Algunos hostings gratuitos apagan solo parte de curl_multi (InfinityFree quita curl_multi_exec):
+    // se revisan todas las funciones que se usan, y si falta una, van una por una.
+    $todas = ['curl_multi_init', 'curl_multi_add_handle', 'curl_multi_exec', 'curl_multi_select', 'curl_multi_getcontent', 'curl_multi_remove_handle', 'curl_multi_close'];
+    $multi = count($peticiones) > 1 && count(array_filter($todas, 'function_exists')) === count($todas) ? @curl_multi_init() : false;
     if (!$multi) return array_map($una, $peticiones);
 
     $token = sesion_token();

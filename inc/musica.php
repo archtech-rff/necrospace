@@ -48,7 +48,7 @@ function deezer_una(int $id): ?array
 //   y género) y MusicBrainz (de dónde es el artista y desde cuándo).
 function pedir_varias(array $urls, int $segundos = 5): array
 {
-    if (!function_exists('curl_multi_init')) {   // algunos hostings lo apagan: una por una
+    if (!function_exists('curl_multi_init') || !function_exists('curl_multi_exec') || !function_exists('curl_multi_select')) {   // algunos hostings lo apagan: una por una
         $salida = [];
         foreach ($urls as $clave => $url) {
             $c = curl_init($url);

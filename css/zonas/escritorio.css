@@ -37,7 +37,7 @@ body[data-zona='portada'] main { max-width: none; padding: 0 0 0 46px; }
 .icono:hover .icono-nombre span, .icono:focus-visible .icono-nombre span { color: var(--tinta); }
 
 /* ── Ventanas ───────────────────────────────────────────────────────────── */
-.ventanas { position: relative; grid-row: 1; min-height: 640px; }
+.ventanas { position: relative; grid-row: 1; min-height: 760px; }
 .ventana {
   position: absolute; display: flex; flex-direction: column; max-height: 78vh;
   background: color-mix(in srgb, var(--superficie) 94%, transparent);
@@ -66,7 +66,7 @@ body[data-zona='portada'] main { max-width: none; padding: 0 0 0 46px; }
 .ventana-bienvenida { left: 2%; top: 26px; width: min(540px, 52%); z-index: 4; }
 .ventana-lives { right: 3%; top: 18px; width: min(390px, 36%); z-index: 3; }
 .ventana-comunidad { left: 14%; top: 400px; width: min(470px, 46%); max-height: 300px; z-index: 2; }
-.ventana-perfiles { right: 6%; top: 410px; width: min(380px, 34%); z-index: 1; }
+.ventana-perfiles { right: 6%; top: 410px; width: min(380px, 34%); max-height: 320px; z-index: 1; }
 
 .ventana-bienvenida .ventana-cuerpo { flex-direction: row; gap: 14px; align-items: flex-start; }
 .ventana-bienvenida .tategaki { font-size: 2rem; }

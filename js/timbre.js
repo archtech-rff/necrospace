@@ -9,7 +9,7 @@ import './msn.js';   // avisos de mensajes nuevos, como MSN
 // Dentro del marco de navegación (cuando ya hay una llamada abierta) no se llama ni se contesta aquí.
 const enMarco = window.top !== window;
 
-const ESPERA_MS = 8000;
+const ESPERA_MS = 10000;
 const sello = () => document.querySelector('input[name="sello"]')?.value || document.querySelector('meta[name="sello"]')?.content || '';
 let enLlamada = false;
 let ignoradas = new Set();

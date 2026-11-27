@@ -194,7 +194,7 @@ function pie(array $scripts = []): void
 <a href="<?= e($href) ?>"<?= $id === $zona ? ' aria-current="page"' : '' ?>><?= $nombre ?></a>
 <?php endforeach ?>
 </nav>
-<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"selector_matches": "a[href^='entrar.php'], a[href^='salir.php'], a[href^='captcha.php'], a[href^='recuperar.php'], a[href^='restablecer.php'], a[href^='caja.php'], a[href^='pasarela.php'], a[href^='llamada.php'], a[href^='admin.php'], a[href*='sala='], a[href*='accion='], [data-suave], [download], [target]"}}]}, "eagerness": "moderate"}]}</script>
+<script type="speculationrules">{"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"selector_matches": "a[href^='entrar.php'], a[href^='salir.php'], a[href^='captcha.php'], a[href^='recuperar.php'], a[href^='restablecer.php'], a[href^='caja.php'], a[href^='pasarela.php'], a[href^='llamada.php'], a[href^='admin.php'], a[href*='sala='], a[href*='accion='], [data-suave], [download], [target]"}}]}, "eagerness": "conservative"}]}</script>
 <script type="module" src="<?= ver('js/pagina.js') ?>"></script>
 <?php if ($yo): ?><script type="module" src="<?= ver('js/timbre.js') ?>"></script><?php endif ?>
 <?php if (!empty($GLOBALS['hay_mundo'])): ?>

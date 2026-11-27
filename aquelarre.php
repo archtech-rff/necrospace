@@ -2,6 +2,7 @@
 // Comunidad: el feed de la comunidad. Publicaciones cortas (con imagen si quieres),
 // flores, respuestas y lo que van haciendo los demás: canciones que invocan,
 // lives a los que van, cosas que venden y hilos que abren.
+if (isset($_GET['nuevas'])) define('YO_LIGERO', true);
 require __DIR__ . '/inc/vista.php';
 require __DIR__ . '/inc/eventos.php';
 require __DIR__ . '/inc/social.php';

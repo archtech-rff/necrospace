@@ -73,6 +73,6 @@ async function revisar() {
 if (document.body.hasAttribute('data-sesion') && window.top === window && !window.__necroMsn) {
   window.__necroMsn = true;
   revisar();
-  setInterval(revisar, 9000);
+  setInterval(revisar, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); });
 }

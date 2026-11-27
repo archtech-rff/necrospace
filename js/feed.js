@@ -1,8 +1,8 @@
-// Comunidad: el feed se pone al día solo, como en Twitter. Cada 20 segundos pregunta
+// Comunidad: el feed se pone al día solo, como en Twitter. Cada 45 segundos pregunta
 // si hay publicaciones nuevas (una petición chiquita, JSON) y, si hay, enseña el botón
 // "Ver N publicaciones nuevas". Al tocarlo se cambia solo el contenido, sin recargar.
 // Si la pestaña está escondida no pregunta, para no gastar.
-const CADA = 20000;
+const CADA = 45000;
 let reloj = null;
 
 const boton = () => document.getElementById('feed-nuevas');

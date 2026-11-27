@@ -80,6 +80,11 @@ function yo(bool $forzar = false): ?array
     static $yo = false;
     if ($yo !== false && !$forzar) return $yo;
     $yo = null;
+    // Las consultas automáticas (avisos, feed) llegan cada rato: reusan el resumen de hace
+    // menos de 60 s guardado en la sesión, para no pedirle lo mismo a la base cada vez.
+    if (defined('YO_LIGERO') && sesion_token() && !$forzar && isset($_SESSION['yo_cache']) && time() - $_SESSION['yo_cache'][0] < 60) {
+        return $yo = $_SESSION['yo_cache'][1];
+    }
     if (sb_configurado() && sesion_token()) {
         try {
             $yo = sb_rpc('mi_resumen') ?: null;
@@ -92,6 +97,7 @@ function yo(bool $forzar = false): ?array
                 $yo = null;
             }
             // "en línea": un latido cada minuto como máximo
+            if ($yo) $_SESSION['yo_cache'] = [time(), $yo];
             if ($yo && time() - (int) ($_SESSION['latido'] ?? 0) > 60) {
                 $_SESSION['latido'] = time();
                 try { sb_rpc('latido'); } catch (ErrorSupabase) {}

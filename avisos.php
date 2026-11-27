@@ -2,6 +2,7 @@
 // Mensajes que me llegaron y no he leído, para el aviso estilo MSN de js/msn.js.
 //   avisos.php?inicio=1      → solo el id del último mensaje (para no anunciar lo viejo)
 //   avisos.php?desde=345     → los que llegaron después de ese id
+const YO_LIGERO = true;
 require __DIR__ . '/inc/sesion.php';
 
 header('Content-Type: application/json; charset=utf-8');
